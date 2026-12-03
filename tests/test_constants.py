@@ -31,10 +31,10 @@ def test_theta_controller_constraints():
 def test_simulation_constants_poses():
     assert set(SimulationConstants.BLUE_TEST_POSE) == {1, 2, 3}
     assert set(SimulationConstants.RED_TEST_POSE) == {1, 2, 3}
-    blue_x = SimulationConstants.BLUE_TEST_POSE[1].x
-    red_x = SimulationConstants.RED_TEST_POSE[3].x
-    assert blue_x == pytest.approx(SimulationConstants.BLUE_TEST_POSE[2].x)
-    assert red_x == pytest.approx(16.54 - blue_x)
+    for pose in SimulationConstants.BLUE_TEST_POSE.values():
+        assert pose.x == pytest.approx(SimulationConstants().BLUE_START_LINE)
+    for pose in SimulationConstants.RED_TEST_POSE.values():
+        assert pose.x == pytest.approx(SimulationConstants().RED_START_LINE)
 
 
 def test_network_constants_defaults():

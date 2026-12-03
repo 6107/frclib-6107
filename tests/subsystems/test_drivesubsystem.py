@@ -62,6 +62,7 @@ def _container():
     c.robot_y_width = 0.8
     c.game_field.field_length = 16.0
     c.game_field.field_width = 8.0
+    c.game_field.x_y_bounds = (0.0, 0.0, 16.0, 8.0)
     c.max_speed = 4.0
     c.is_red_alliance = False
     c.alliance_location = 0
@@ -269,8 +270,6 @@ def test_sim_init_and_update_sim():
         if hasattr(m, "update_sim"):
             m.update_sim.return_value = None
     assert d.update_sim(1.0, 0.02) is None
-    d._gyro = None
-    d.sim_init(physics)
 
 
 def test_simulation_periodic_clamps_pose_to_field():
@@ -280,15 +279,14 @@ def test_simulation_periodic_clamps_pose_to_field():
     d.simulation_periodic()
     assert d.reset_calls[-1].x == pytest.approx(0.4)
     assert d.reset_calls[-1].y == pytest.approx(7.6)
-    n = len(d.reset_calls)
     d._fake_pose = Pose2d(20.0, 4.0, Rotation2d(0.1))
     d.simulation_periodic()
     assert d.reset_calls[-1].x == pytest.approx(15.6)
     d._fake_pose = Pose2d(5.0, 4.0, Rotation2d(0.1))
-    k = len(d.reset_calls)
     d.simulation_periodic()
-    assert len(d.reset_calls) == k
-    assert n >= 1
+    assert d.reset_calls[-1].x == pytest.approx(5.0)
+    assert d.reset_calls[-1].y == pytest.approx(4.0)
+    k = len(d.reset_calls)
     d._initialized = False
     d.simulation_periodic()
     assert len(d.reset_calls) == k
@@ -368,13 +366,10 @@ def test_drive_scale_factor_exception_defaults_to_one():
     assert d.drive_scale_factor == 1.0
 
 
-def test_apply_states_desaturates_and_forwards():
-    d, modules, _ = make()
-    states = tuple(SwerveModuleVelocity(10.0, Rotation2d(0.1)) for _ in range(4))
-    d.apply_states(states)
-    for m in modules.values():
-        m.apply_states.assert_called_once()
-    assert all(abs(s.velocity) <= 4.0 + 1e-9 for s in d._expected_swerve_states)
+def test_apply_states_must_be_overridden():
+    d, _, _ = make()
+    with pytest.raises(NotImplementedError):
+        d.apply_states(tuple(SwerveModuleVelocity() for _ in range(4)))
 
 
 def test_module_positions_and_states():
@@ -384,11 +379,7 @@ def test_module_positions_and_states():
     modules["front-left"].get_state.assert_called()
 
 
-def test_drive_with_pathplanner_path_sets_control():
+def test_drive_with_pathplanner_path_must_be_overridden():
     d, _, _ = make()
-    ff = MagicMock()
-    ff.robotRelativeForcesXNewtons = [0.0] * 4
-    ff.robotRelativeForcesYNewtons = [0.0] * 4
-    d.apply_robot_speeds = MagicMock()
-    d.drive_with_pathplanner_path(ChassisVelocities(1, 0, 0), ff)
-    assert len(d.controls) == 1
+    with pytest.raises(NotImplementedError):
+        d.drive_with_pathplanner_path(ChassisVelocities(1, 0, 0), MagicMock())

@@ -66,6 +66,7 @@ from commands2 import Command, InstantCommand, PrintCommand, button
 from commands2.button import CommandXboxController
 from ntcore import NetworkTableInstance
 from wpilib import Alliance, DriverStationBackend, Field2d, RobotBase, get_deploy_directory
+from wpimath import Pose2d
 from wpimath.units import meters, meters_per_second, radians_per_second, rotations_to_radians, seconds
 
 from lib_6107.commands.pathplanner import PathPlanner
@@ -371,7 +372,7 @@ class RobotContainer:
                 for callback in self._alliance_change_callbacks:
                     callback(is_red, location)
 
-    def register_alliance_change_callback(self, callback: Callable[[bool, int], None]) -> None:
+    def register_alliance_change_callback(self, callback: Callable[[bool, int], Pose2d]) -> None:
         """Register a callback to receive alliance change notifications.
 
         The callback is invoked when alliance color or location changes before
@@ -515,8 +516,11 @@ class RobotContainer:
         Returns:
             Command | None: The autonomous command to run, or None if none selected.
         """
-        command = self.auto_chooser.get_selected()
-        return command
+        try:
+            return self.auto_chooser.get_selected()
+
+        except ValueError:
+            return None
 
     def get_autonomous_end_game_command(self) -> Command | None:
         """Get the selected end-of-autonomous command from the Elastic chooser.

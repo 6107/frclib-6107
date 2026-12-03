@@ -16,11 +16,15 @@
 # ------------------------------------------------------------------------ #
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from wpimath import Rotation2d
 from wpimath.units import amperes, radians, radians_per_second, volts
 
 from lib_6107.pykit.autolog import autolog
+
+if TYPE_CHECKING:
+    from lib_6107.physics import PhysicsEngine
 
 
 class SwerveModuleIO:
@@ -48,7 +52,7 @@ class SwerveModuleIO:
         turn_supply_current: amperes = 0.0  # amps
         turn_torque_current: amperes = 0.0  # amps
 
-        turn_absolute_position: float = 0.0  # rad
+        turn_absolute_position: radians = 0.0  # rad
 
     def __init__(self, name: str) -> None:
         self.name = name
@@ -61,15 +65,15 @@ class SwerveModuleIO:
             inputs (SwerveModuleIOInputs): The swerve module I/O inputs to update.
         """
 
-    def set_swerve_angle(self, swerveAngle: Rotation2d) -> None:
+    def set_swerve_angle(self, swerve_angle: Rotation2d) -> None:
         """
         Set the swerve module angle.
 
         Args:
-            swerveAngle (Rotation2d): The desired swerve module angle.
+            swerve_angle (Rotation2d): The desired swerve module angle.
         """
 
-    def set_wheel_linear_velocity_target(self, wheelLinearVelocityTarget: float) -> None:
+    def set_wheel_linear_velocity_target(self, wheel_linear_velocity_target: float) -> None:
         """
         Set the swerve module wheel linear velocity.
 
@@ -77,10 +81,23 @@ class SwerveModuleIO:
             wheelLinearVelocity_m_per_s (float): The desired wheel linear velocity in meters per second.
         """
 
-    def set_swerve_angle_target(self, swerveAngleTarget: Rotation2d) -> None:
+    def set_swerve_angle_target(self, swerve_angle_target: Rotation2d) -> None:
         """
         Set the swerve module angle target.
 
         Args:
-            swerveAngleTarget (Rotation2d): The desired swerve module angle target.
+            swerve_angle_target (Rotation2d): The desired swerve module angle target.
         """
+
+    # TODO: Add documentation here
+    def sim_init(self, _physics_controller: PhysicsEngine) -> None:
+        pass
+
+    def simulation_periodic(self) -> None:
+        pass
+
+    def update_sim(self, now: float | int, tm_diff: float | int) -> amperes | None:
+        pass
+
+    def periodic(self) -> None:
+        pass

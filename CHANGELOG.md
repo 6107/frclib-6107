@@ -5,6 +5,11 @@ This project adheres to [Semantic Versioning](https://semver.org) and formats lo
 
 <!-- cz-countdown-start -->
 
+## v2027.0.0.2 [not released yet]
+ - More work on 2027 coordinate support
+ - Pykit refactoring to move toward a faster pipeline
+ - PathPlanner preliminary work for 2026
+
 ## v2027.0.0.1
 
 Initial release of the 2027 version of lib_6107. This is a major release with breaking changes

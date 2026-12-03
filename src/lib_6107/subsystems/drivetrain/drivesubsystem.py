@@ -52,14 +52,12 @@ from wpimath import (
     Rotation2d,
     Rotation3d,
     SlewRateLimiter,
-    SwerveDrive4Kinematics,
     SwerveModulePosition,
     SwerveModuleVelocity,
 )
 from wpimath.units import amperes, degrees, meters_per_second, radians_per_second, seconds
 
 from lib_6107.field.game_field import GameField
-from lib_6107.pykit.autolog import autolog_output
 from lib_6107.pykit.logger import Logger
 from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.constants import DriveConstants
@@ -70,6 +68,9 @@ from lib_6107.subsystems.subsystem import SubsystemBase
 if TYPE_CHECKING:
     from lib_6107.physics import PhysicsEngine
     from lib_6107.robotcontainer import RobotContainer
+
+SwerveModulePositions = tuple[SwerveModulePosition, SwerveModulePosition, SwerveModulePosition, SwerveModulePosition]
+SwerveModuleVelocities = tuple[SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity]
 
 # TODO: This value needs to be tested. Perform the following on a real robot
 #
@@ -130,7 +131,6 @@ SwerveModuleStates = Sequence[SwerveModuleVelocity]
 logger = logging.getLogger(__name__)
 
 
-# @autologgable_output
 class DriveSubsystem(SubsystemBase):
     """
     Swerve Drive Subsystem for 4-wheel drive FRC robot.
@@ -159,6 +159,7 @@ class DriveSubsystem(SubsystemBase):
 
     _BLUE_ALLIANCE_PERSPECTIVE_ROTATION = Rotation2d.from_degrees(0)
     """Blue alliance sees forward as 0 degrees (toward red alliance wall)"""
+
     _RED_ALLIANCE_PERSPECTIVE_ROTATION = Rotation2d.from_degrees(180)
     """Red alliance sees forward as 180 degrees (toward blue alliance wall)"""
 
@@ -204,9 +205,7 @@ class DriveSubsystem(SubsystemBase):
             SwerveModuleVelocity(),
             SwerveModuleVelocity(),
         )
-
-        # Positions/pose for access via pykit
-        self._last_module_positions = self.get_module_positions()  # TODO: Do we use this? From westwood
+        print("TODO: Look through this base class for Phoenix6 'only' methods and move to ctre_drivesubsystem.py")
 
         self._is_field_centric = True
 
@@ -231,7 +230,7 @@ class DriveSubsystem(SubsystemBase):
         # Register for any changes in alliance before the match starts
         container.register_alliance_change_callback(self._alliance_change)
 
-        self._sim_notifier: Notifier = None
+        self._sim_notifier: Notifier | None = None
         self._last_sim_time: units.second = 0.0
 
         self._has_applied_operator_perspective = False
@@ -401,6 +400,56 @@ class DriveSubsystem(SubsystemBase):
         self._sim_notifier = Notifier(_sim_periodic)
         self._sim_notifier.start_periodic(self._SIM_LOOP_PERIOD)
 
+    def update_sim_state(self, dt: units.second, supply_voltage: units.volt) -> None:
+        """
+        Updates all simulation state variables for this drivetrain. Called periodically by
+        DriveSubsystem's simulation thread (see _start_sim_thread).
+
+        This forwards to the underlying CTRE TunerSwerveDrivetrain instance, which is what
+        actually drives the TalonFX/CANcoder simulated CAN signals each sim loop. Without this,
+        drive/steer motor Velocity and Position status signals never get refreshed in
+        simulation and eventually report as stale.
+
+        :param dt: Time since the last update call
+        :type dt: units.second
+        :param supply_voltage: Voltage as seen at the motor controllers
+        :type supply_voltage: units.volt
+        """
+        raise NotImplementedError("Implement in your derived class")
+
+    def set_operator_forward_direction(self, field_direction: Rotation2d) -> None:
+        """
+        Takes the ForwardPerspectiveValue.BLUE_ALLIANCE perpective direction and treats
+        it as the forward direction for ForwardPerspectiveValue.OPERATOR_PERSPECTIVE.
+
+        If the operator is in the Blue Alliance Station, this should be 0 degrees.
+        If the operator is in the Red Alliance Station, this should be 180 degrees.
+
+        This does not change the robot pose, which is in the
+        ForwardPerspectiveValue.BLUE_ALLIANCE perspective. As a result, the robot
+        pose may need to be reset using reset_pose.
+
+        :param field_direction: Heading indicating which direction is forward from
+                                the ForwardPerspectiveValue.BLUE_ALLIANCE perspective
+        :type field_direction: Rotation2d
+        """
+        raise NotImplementedError("Implement in your derived class")
+
+    def set_vision_measurement_std_devs(self, vision_measurement_std_devs: tuple[float, float, float]) -> None:
+        """
+        Sets the pose estimator's trust of global measurements. This might be used to
+        change trust in vision measurements after the autonomous period, or to change
+        trust as distance to a vision target increases.
+
+        :param vision_measurement_std_devs: Standard deviations of the vision
+                                            measurements. Increase these numbers to
+                                            trust global measurements from vision less.
+                                            This matrix is in the form [x, y, theta]ᵀ,
+                                            with units in meters and radians.
+        :type vision_measurement_std_devs:  tuple[float, float, float]
+        """
+        raise NotImplementedError("Implement in your derived class")
+
     def add_vision_measurement(
         self,
         vision_robot_pose: Pose2d | Pose3d,
@@ -526,17 +575,18 @@ class DriveSubsystem(SubsystemBase):
 
         LogTracer.reset_outer("DriveSubsystemPeriodic")
         try:
-            self._last_module_positions = self.get_module_positions()
-
             LogTracer.record("StateUpdate")
 
             # Periodically try to apply the operator perspective.
+            #
             # If we haven't applied the operator perspective before, then we should apply it regardless of DS state.
             # This allows us to correct the perspective in case the robot code restarts mid-match.
             # Otherwise, only check and apply the operator perspective if the DS is disabled.
+            #
             # This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
             if not self._has_applied_operator_perspective or DriverStationBackend.is_disabled():
                 alliance_color = DriverStationBackend.get_alliance()
+
                 if alliance_color is not None:
                     self.set_operator_forward_direction(
                         self._RED_ALLIANCE_PERSPECTIVE_ROTATION
@@ -545,7 +595,7 @@ class DriveSubsystem(SubsystemBase):
                     )
                     self._has_applied_operator_perspective = True
 
-            # Update gyro first. We use to have this as a subsystem, but now it is not and we
+            # Update gyro first. We use to have this as a subsystem, but now it is not, and we
             # call it here so it is up to date
             self.gyro.periodic()  # This call will log the gyro inputs for us...
 
@@ -563,6 +613,8 @@ class DriveSubsystem(SubsystemBase):
 
             if self._last_pose is not None:
                 self.field2d.set_robot_pose(self._last_pose)
+
+            Logger.record_output("Odometry/Robot", self._last_pose)
 
             # Update dashboard telemetry for this subsystem at a rate slower than the period
             counter = self._robot.counter
@@ -588,9 +640,7 @@ class DriveSubsystem(SubsystemBase):
             else:
                 logger.warning(f"Module {module} does not have a sim_init method")
 
-        # TODO: Allow gyro to be optional in a future release. More places than this to fix up
-        if self.gyro is not None:
-            self.gyro.sim_init(physics_controller)
+        self.gyro.sim_init(physics_controller)
 
     def update_sim(self, now: float | int, tm_diff: float | int) -> amperes | None:
         """
@@ -649,45 +699,26 @@ class DriveSubsystem(SubsystemBase):
             pose = self.pose
             # self.gyro.sim_yaw = pose.rotation().degrees()     # Not saving this yet.
 
-            # Limit it to the field size (manually)
+            # Limit it to the field size (manually)  Note that this is rotated in any manner
             robot_x_offset = self.container.robot_x_width / 2
             robot_y_offset = self.container.robot_y_width / 2
 
             x, y = pose.x, pose.y
+            x_min, y_min, x_max, y_max = self._game_field.x_y_bounds
 
-            if (
-                x < robot_x_offset
-                or x > self._game_field.field_length - robot_x_offset
-                or y < robot_y_offset
-                or y > self._game_field.field_width - robot_y_offset
-            ):
-                x = min(self._game_field.field_length - robot_x_offset, max(robot_x_offset, x))
-                y = min(self._game_field.field_width - robot_y_offset, max(robot_y_offset, y))
+            if x - robot_x_offset < x_min:
+                x = x_min + robot_x_offset
+            elif x + robot_x_offset > x_max:
+                x = x_max - robot_x_offset
 
-                if x != pose.x or y != pose.y:
-                    self.pose = Pose2d(x, y, pose.rotation())
+            if y - robot_y_offset < y_min:
+                y = y_min + robot_y_offset
+            elif y + robot_y_offset > y_max:
+                y = y_max - robot_y_offset
+
+            self.pose = Pose2d(x, y, pose.rotation())
         finally:
             LogTracer.record_total()
-
-    # def update_sim(self, now: float | int, tm_diff: float | int) -> amperes | None:
-    #     """
-    #     Called when the simulation parameters for the program need to be updated.
-    #     This function is called from the '_simulationPeriodic' function of the
-    #     robotpy core routine and is called at a period >= 10 mS. Note that the
-    #     CommandScheduler also has a 'simulation_periodic' function that it calls
-    #     into all Command2 based subsystems at its update period which has a
-    #     default rate of 20 mS.
-    #
-    #     This is called 'after' the CommandScheduler's 'simulation_periodic', so if
-    #     that function uses pykit's logging method, you should use those values in
-    #     your simulation.
-    #
-    #     :param now:     The current time as a float
-    #     :param tm_diff: The amount of time that has passed since the last
-    #                     time that this function was called
-    #     """
-    #         if not self.is_initialized:
-    #             return
 
     @property
     def heading(self) -> Rotation2d:
@@ -705,37 +736,28 @@ class DriveSubsystem(SubsystemBase):
         # Update the drivetrain
         self.reset_pose(pose)
 
-    @autolog_output(key="Robot/Pose")
     def get_pose(self) -> Pose2d:
         return self.get_state().pose
 
-    @autolog_output(key="drive/fieldSpeeds")
     def chassis_speeds(self) -> ChassisVelocities:
         return self._field_speeds
 
-    @autolog_output(key="drive/swerve/expected")
     def get_swerve_expected_state(
         self,
     ) -> tuple[SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity]:
         return self._expected_swerve_states
 
-    # if USE_PYKIT:
-    #     # TODO: FOLLOWING needed to support swerve drive.
-    #     @autolog_output(key="Drive/LeftPosition")
-    #     def get_left_position(self) -> float:
-    #         return self._inputs.leftPositionRad * driveconstants.kWheelRadius
-    #
-    #     @autolog_output(key="Drive/RightPosition")
-    #     def get_right_position(self) -> float:
-    #         return self._inputs.rightPositionRad * driveconstants.kWheelRadius
-    #
-    #     @autolog_output(key="Drive/LeftVelocity")
-    #     def get_left_velocity(self) -> float:
-    #         return self._inputs.leftVelocityRadPerSec * driveconstants.kWheelRadius
-    #
-    #     @autolog_output(key="Drive/RightVelocity")
-    #     def get_right_velocity(self) -> float:
-    #         return self._inputs.rightVelocityRadPerSec * driveconstants.kWheelRadius
+    def get_state(self):
+        """
+        Gets the state of the swerve drivetrain captured at the start of this cycle.
+        This includes information such as the pose estimate, module states, and chassis speeds.
+
+        The first call before any periodic (or after a pose reset) reads the native state once.
+
+        :returns: Current state of the drivetrain
+        :rtype: SwerveDriveState or vendor specific state
+        """
+        raise NotImplementedError("Implement in your derived drivesubsystem class")
 
     def stop(self):
         if False:
@@ -790,9 +812,7 @@ class DriveSubsystem(SubsystemBase):
             y_speed = robot_speeds.vy
             rotation = robot_speeds.omega
 
-        speeds = ChassisVelocities.discretize(
-            ChassisVelocities(x_speed, y_speed, rotation), self._period
-        )  # TODO: Pass in period here
+        speeds = ChassisVelocities.discretize(ChassisVelocities(x_speed, y_speed, rotation), self._period)
 
         def adjust(rate: meters_per_second) -> meters_per_second:
             return min(max_speed, rate * scale_factor)
@@ -816,34 +836,10 @@ class DriveSubsystem(SubsystemBase):
         self,
         module_states: tuple[SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity],
     ) -> None:
-        # desaturate the states
-        front_left_state, front_right_state, back_left_state, back_right_state = (
-            SwerveDrive4Kinematics.desaturate_wheel_velocities(
-                module_states, self.robot.robot_constants.MAX_WHEEL_LINEAR_VELOCITY
-            )
-        )
-
-        self._expected_swerve_states = (front_left_state, front_right_state, back_left_state, back_right_state)
-
-        # TODO: Is this method ever called?  What is its purpose?
-
-        self._swerve_modules["front-left"].apply_states(front_left_state)
-        self._swerve_modules["front-right"].apply_states(front_right_state)
-        self._swerve_modules["back-left"].apply_states(back_left_state)
-        self._swerve_modules["back-right"].apply_states(back_right_state)
+        raise NotImplementedError("Implement in your derived drivesubsystem class")
 
     def drive_with_pathplanner_path(self, chassis_speeds: ChassisVelocities, feed_forward: list[float]) -> None:
-        # TODO: Wire into pathplanner config and debug
-
-        Logger.record_output("drive/swerve/commandedSpeeds", chassis_speeds)
-        print("TODO: PathPlanner support not yet available for 2027")
-        (
-            self.set_control(
-                self.apply_robot_speeds.with_velocity(ChassisVelocities.discretize(chassis_speeds, self._period))
-                .with_wheel_force_feedforwards_x(feed_forward.robotRelativeForcesXNewtons)
-                .with_wheel_force_feedforwards_y(feed_forward.robotRelativeForcesYNewtons)
-            ),
-        )
+        raise NotImplementedError("Implement in your derived drivesubsystem class")
 
     def set_module_states(self, module_states: SwerveModuleStates) -> None:
         """
@@ -881,23 +877,19 @@ class DriveSubsystem(SubsystemBase):
         """
         raise NotImplementedError("Implement in your derived class")
 
-    def get_module_positions(
-        self,
-    ) -> tuple[SwerveModulePosition, SwerveModulePosition, SwerveModulePosition, SwerveModulePosition]:
+    def get_module_positions(self) -> SwerveModulePositions:
+        # TODO: CTRE specific for now, make abstract
         pos = [m.get_position() for m in self._swerve_modules.values()]
         return pos[0], pos[1], pos[2], pos[3]
 
     def get_angle(self) -> degrees:
         return self.get_pose().rotation().degrees()
 
-    @autolog_output(key="Robot/velocity")
     def get_angular_velocity(self) -> radians_per_second:
         return self.gyro.inputs.yaw_rate
 
-    @autolog_output(key="drive/swerve/real")
-    def get_module_states(
-        self,
-    ) -> tuple[SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity]:
+    def get_module_states(self) -> SwerveModuleVelocities:
+        # TODO: CTRE specific for now, make abstract
         return (
             self._swerve_modules["front-left"].get_state(),
             self._swerve_modules["front-right"].get_state(),
@@ -905,7 +897,6 @@ class DriveSubsystem(SubsystemBase):
             self._swerve_modules["back-right"].get_state(),
         )
 
-    # @autolog_output(key="drive/viz/Pose3d")
     def get_robot_3d(self, pose: Pose2d, rotation: Rotation3d) -> Pose3d:
         # TODO: Can we get the 'z' component?
         #       If you are using AprilTags to determine your 3D pose on the field, this is
@@ -917,32 +908,4 @@ class DriveSubsystem(SubsystemBase):
         #
         #       PhotonVision: Use PhotonPoseEstimator and get the bestCameraToTarget transform to
         #              calculate the robot's 3D position.
-
         return Pose3d(pose.x, pose.y, 0.0, rotation)
-
-    ##########################################################
-    # TODO: All the following are related to team 2429 and pathplanner. These have not been tested and
-    #       we may need to refactor the 'drive()' method above
-
-    #  -------------  THINGS PATHPLANNER NEEDS  - added for pathplanner 20230218 CJH
-
-    # def follow_pathplanner_trajectory_command(self, trajectory:PathPlannerTrajectory, is_first_path:bool):
-    #     #from pathplannerlib.path import PathPlannerPath
-    #     #from pathplannerlib.commands import FollowPathWithEvents, FollowPathHolonomic
-    #     #from pathplannerlib.config import HolonomicPathFollowerConfig, ReplanningConfig, PIDConstants
-
-    #     # copy of pathplannerlib's method for returning a swervecommand, with an optional odometry reset
-    #     # using the first pose of the trajectory
-    #     if is_first_path:
-    #         reset_cmd = commands2.InstantCommand(lambda: self.pose = trajectory.getInitialTargetHolonomicPose()))
-    #     else:
-    #         reset_cmd = commands2.InstantCommand()
-
-    #     # useful stuff controller.PPHolonomicDriveController, controller.PIDController, auto.FollowPathHolonomic
-    #     swerve_controller_cmd = None
-
-    #     cmd = commands2.SequentialCommandGroup(reset_cmd, swerve_controller_cmd)
-
-    #     return cmd
-
-    #  END PATHPLANNER STUFF

@@ -18,8 +18,7 @@
 Field and AprilTag support. See ``README.md`` in this directory.
 """
 
-from lib_6107.field.coordinates import DEFAULT_COORDINATES, FieldCoordinates, mirror_rotation, mirror_translation
-from lib_6107.field.flip import FlipUtil
+from lib_6107.field.coordinates import DEFAULT_COORDINATES, FieldCoordinates, FlipUtil
 from lib_6107.field.game_field import FieldCallback, FieldChange, GameField
 from lib_6107.field.layout import FieldLayout, FieldTag
 from lib_6107.field.selector import FieldSelector
@@ -37,6 +36,4 @@ __all__ = [
     "FlipUtil",
     "GameField",
     "load_layout",
-    "mirror_rotation",
-    "mirror_translation",
 ]

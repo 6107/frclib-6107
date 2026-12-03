@@ -148,12 +148,10 @@ class AimToDirection(BaseCommand):
         if abs(degrees_remaining) < AimToDirectionConstants.ANGLE_TOLERANCE_DEGREES:
             turn_velocity = self._drivetrain.gyro.turn_rate_degrees_per_second
 
-            self.record_status(
-                "good angle"
-            )  # TODO: Previously this was a call to SmartDashboard that included {self._name} in the string
+            self.record_status("good angle")
 
             if abs(turn_velocity) < AimToDirectionConstants.ANGLE_VELOCITY_TOLERANCE_DEGREES_PER_SEC:
-                self.record_status("completed")  # TODO: Same here and in other files as well. Look this up
+                self.record_status("completed")
                 return True
 
         return False

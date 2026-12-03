@@ -7,6 +7,7 @@ import pytest
 from wpilib import Alliance
 from wpimath import Pose3d, Rotation3d, Translation3d
 
+from lib_6107.field.coordinates import FieldCoordinates
 from lib_6107.field.game_field import FieldChange, GameField
 from lib_6107.field.layout import FieldLayout, FieldTag
 from lib_6107.field.sources import DEPLOY_SUBDIRECTORY, FieldSource
@@ -218,11 +219,12 @@ def test_alliance_helpers(sources):
     assert not gf.is_blue_alliance and not gf.is_red_alliance
 
 
-def test_zone_hooks_must_be_overridden(game_field):
-    with pytest.raises(NotImplementedError):
-        game_field.in_blue_alliance_zone(1.0)
-    with pytest.raises(NotImplementedError):
-        game_field.in_red_alliance_zone(1.0)
+def test_x_y_bounds_per_coordinate_convention(sources):
+    blue = GameField(sources, enable_selector=False, coordinates=FieldCoordinates.BLUE_ORIGIN_2026)
+    assert blue.x_y_bounds == (0, 0, blue.field_length, blue.field_width)
+    center = GameField(sources, enable_selector=False, coordinates=FieldCoordinates.CENTER_RED_2027)
+    length, width = center.field_length, center.field_width
+    assert center.x_y_bounds == (-length / 2, -width / 2, length / 2, width / 2)
 
 
 def test_deploy_file_source(tmp_path):

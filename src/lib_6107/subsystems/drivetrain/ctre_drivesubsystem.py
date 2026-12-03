@@ -29,26 +29,27 @@ from commands2 import Command
 from phoenix6 import swerve, units, utils
 from phoenix6.swerve import SwerveModule
 from phoenix6.swerve.requests import FieldCentric, RobotCentric
-from wpimath import Pose2d, Pose3d, Rotation2d, SwerveModulePosition, SwerveModuleVelocity
+from phoenix6.swerve.swerve_drivetrain import SwerveDrivetrain
+from phoenix6.swerve.utility.kinematics import (
+    ChassisVelocities,  # TODO: Can we convert to wpimath units more easily than using vendor specific objects in common base code
+)
+from wpimath import Pose2d, Pose3d, Rotation2d, SwerveDrive4Kinematics, SwerveModulePosition, SwerveModuleVelocity
 from wpimath.units import meters
 
 from lib_6107.pykit.logger import Logger
 from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.constants import DriveConstants
 from lib_6107.subsystems.drivetrain.ctre_swervedrive import CtreSwerveModule
-from lib_6107.subsystems.drivetrain.drivesubsystem import DriveSubsystem
+from lib_6107.subsystems.drivetrain.drivesubsystem import DriveSubsystem, SwerveModuleStates
 from lib_6107.subsystems.pykit.drive_state_io import DriveStateIO
 from lib_6107.subsystems.pykit.swervedrive_io import SwerveModuleIO
 
 if TYPE_CHECKING:
     from lib_6107.robotcontainer import RobotContainer
 
-SwerveModuleStates = Sequence[SwerveModuleVelocity]
-
 logger = logging.getLogger(__name__)
 
 
-# @autologgable_output
 class CtreDriveSubsystem(DriveSubsystem):
     """
     Swerve Drive Subsystem for 4-wheel drive FRC robot.
@@ -82,7 +83,7 @@ class CtreDriveSubsystem(DriveSubsystem):
         self._tuner_x_subsystem = tuner_x_subsystem
 
         # One native get_state() per periodic; every accessor returns this cached snapshot
-        self._state = None
+        self._state: SwerveDrivetrain.SwerveDriveState = None
         self._state_inputs = DriveStateIO.DriveStateIOInputs()
         self._vision_accepted = 0
         self._vision_rejected = 0
@@ -144,9 +145,9 @@ class CtreDriveSubsystem(DriveSubsystem):
         # Initialization complete
         self._initialized = True
 
-    def set_operator_forward_direction(self, field_direction: Rotation2d):
+    def set_operator_forward_direction(self, field_direction: Rotation2d) -> None:
         """
-        Takes the ForwardPerspectiveValue.BLUE_ALLIANCE perpective direction and treats
+        Takes the ForwardPerspectiveValue.BLUE_ALLIANCE perspective direction and treats
         it as the forward direction for ForwardPerspectiveValue.OPERATOR_PERSPECTIVE.
 
         If the operator is in the Blue Alliance Station, this should be 0 degrees.
@@ -171,6 +172,18 @@ class CtreDriveSubsystem(DriveSubsystem):
         :rtype: FieldCentric | RobotCentric
         """
         return self._field_centric_drive if self._is_field_centric else self._robot_centric_drive
+
+    def drive_with_pathplanner_path(self, chassis_speeds: ChassisVelocities, feed_forward: list[float]) -> None:
+        # TODO: Wire into pathplanner config and debug
+
+        Logger.record_output("drive/swerve/commandedSpeeds", chassis_speeds)
+        (
+            self.set_control(
+                self.apply_robot_speeds.with_velocity(ChassisVelocities.discretize(chassis_speeds, self._period))
+                .with_wheel_force_feedforwards_x(feed_forward.robot_relative_forces_x_newtons)
+                .with_wheel_force_feedforwards_y(feed_forward.robot_relative_forces_y_newtons)
+            ),
+        )
 
     def set_field_centric_drive(self, field_centric: bool) -> None:
         """
@@ -335,6 +348,26 @@ class CtreDriveSubsystem(DriveSubsystem):
             steer_motor.set_control(angle_setter.with_position(angle_to_set))
             drive_motor.set_control(velocity_setter.with_velocity(wheel_rps))
 
+    def apply_states(
+        self,
+        module_states: tuple[SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity, SwerveModuleVelocity],
+    ) -> None:
+        # desaturate the states
+        front_left_state, front_right_state, back_left_state, back_right_state = (
+            SwerveDrive4Kinematics.desaturate_wheel_velocities(
+                module_states, self.robot.robot_constants.MAX_WHEEL_LINEAR_VELOCITY
+            )
+        )
+
+        self._expected_swerve_states = (front_left_state, front_right_state, back_left_state, back_right_state)
+
+        # TODO: Is this method ever called?  What is its purpose?
+
+        self._swerve_modules["front-left"].apply_states(front_left_state)
+        self._swerve_modules["front-right"].apply_states(front_right_state)
+        self._swerve_modules["back-left"].apply_states(back_left_state)
+        self._swerve_modules["back-right"].apply_states(back_right_state)
+
     def set_motor_brake(self, brake: bool) -> None:
         if brake:
             self.stop()
@@ -436,6 +469,11 @@ class CtreDriveSubsystem(DriveSubsystem):
         self._vision_this_cycle = 0
         DriveStateIO.update_from_state(self._state_inputs, self._state)
         Logger.process_inputs("Drive/State", self._state_inputs)
+
+        # Also output individual module velocity/direction to update drivetrain image in AdvantageScop
+        if self._state is not None:
+            Logger.record_output("SwerveStates/Measured", self._state.module_velocities)
+
         LogTracer.record("DriveState")
 
     def periodic(self) -> None:

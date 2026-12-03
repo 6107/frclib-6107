@@ -33,8 +33,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from lib_6107.field.coordinates import DEFAULT_COORDINATES, FieldCoordinates
-from lib_6107.field.layout import FieldLayout
+from lib_6107.field.coordinates import DEFAULT_COORDINATES, FieldCoordinates, convert_2026_pose3d_to_2027
+from lib_6107.field.layout import FieldLayout, FieldTag
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +80,8 @@ def load_layout(source: FieldSource, deploy_dir: str | os.PathLike | None = None
             layout = source.factory()
             if layout is not None:
                 logger.info(f"Field '{source.key}': layout created by factory")
-                return layout
+                return _update_layout(layout)
+
         except Exception as e:
             logger.warning(f"Field '{source.key}': factory failed: {e!r}")
 
@@ -88,7 +89,8 @@ def load_layout(source: FieldSource, deploy_dir: str | os.PathLike | None = None
         try:
             layout = FieldLayout.from_field_id(source.field_id, source.coordinates)
             logger.info(f"Field '{source.key}': layout loaded from robotpy_fields ({source.field_id})")
-            return layout
+            return _update_layout(layout)
+
         except Exception as e:
             logger.warning(f"Field '{source.key}': robotpy_fields load of {source.field_id} failed: {e!r}")
 
@@ -98,12 +100,39 @@ def load_layout(source: FieldSource, deploy_dir: str | os.PathLike | None = None
             path = os.path.join(directory, DEPLOY_SUBDIRECTORY, source.deploy_file)
             layout = FieldLayout.from_json(path, source.coordinates)
             logger.info(f"Field '{source.key}': layout loaded from {path}")
-            return layout
+            return _update_layout(layout)
+
         except Exception as e:
             logger.warning(f"Field '{source.key}': deploy file '{source.deploy_file}' failed: {e!r}")
 
     logger.error(f"Field '{source.key}': no layout could be loaded")
     return None
+
+
+def _update_layout(layout: FieldLayout) -> FieldLayout:
+    # Handle 2026 -> 2027 coordinate conversions
+    try:
+        is_2027 = int(layout.season) >= 2027
+        if not is_2027 and layout.coordinates == FieldCoordinates.CENTER_RED_2027:
+            new_tags: dict[int, FieldTag] = {}
+
+            for tag_id, tag in layout.tags.items():
+                new_tags[tag_id] = FieldTag(tag_id, convert_2026_pose3d_to_2027(tag.pose, layout.length, layout.width))
+            return FieldLayout(
+                name=layout.name,
+                length=layout.length,
+                width=layout.width,
+                tags=new_tags,
+                origin=layout.origin,
+                season="2027",
+                game=layout.game,
+                coordinates=FieldCoordinates.CENTER_RED_2027,
+            )
+
+    except Exception as e:
+        logger.warning(f"Field '{layout.name}': season decode failed '{layout.season}': {e!r}")
+
+    return layout
 
 
 def _default_deploy_dir() -> str:
