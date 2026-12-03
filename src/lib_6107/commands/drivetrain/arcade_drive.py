@@ -19,7 +19,7 @@
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from pathplannerlib.auto import NamedCommands  # TODO: pathplannerlib not yet supported
+from pathplannerlib.auto import NamedCommands
 from wpimath.units import meters_per_second, radians_per_second
 
 from lib_6107.commands.command import BaseCommand

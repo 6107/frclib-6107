@@ -48,7 +48,6 @@ class DriveTrainCommandTemplate(BaseCommand):  # change the name for your comman
             return DriveTrainCommandTemplate(drivetrain, **kwargs)  # TODO: Rename this too
 
         # Register the function itself
-        print("TODO: PathPlanner is not yet supported in 2027.  Skipping auto builder configuration.")
         NamedCommands.register_command(BaseCommand.get_class_name(), command())
 
     def initialize(self) -> None:

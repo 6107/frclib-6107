@@ -19,16 +19,18 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import commands2.cmd as cmd
-from commands2 import CommandScheduler
+from commands2 import CommandScheduler, Subsystem
 from commands2.command import Command
 from pathplannerlib.auto import AutoBuilder, RobotConfig
-from pathplannerlib.controller import PIDConstants, PPHolonomicDriveController
+from pathplannerlib.controller import PathFollowingController, PIDConstants, PPHolonomicDriveController
 from pathplannerlib.logging import PathPlannerLogging
+from pathplannerlib.util import DriveFeedforwards
 from wpilib import Alliance, DriverStationBackend, get_deploy_directory
-from wpimath import ChassisVelocities
+from wpimath import ChassisVelocities, Pose2d
 
 from lib_6107.commands.drivetrain.aimtodirection import AimToDirection
 from lib_6107.commands.drivetrain.arcade_drive import ArcadeDrive
@@ -37,6 +39,7 @@ from lib_6107.commands.drivetrain.swervetopoint import SwerveMove, SwerveToPoint
 from lib_6107.commands.vision.approach_tag import ApproachTag
 from lib_6107.pykit.logger import Logger
 from lib_6107.pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
+from lib_6107.subsystems.drivetrain.ctre_drivesubsystem import CtreDriveSubsystem
 
 if TYPE_CHECKING:
     from lib_6107.robotcontainer import RobotContainer
@@ -61,32 +64,52 @@ class PathPlanner:
         if os.path.isfile(file_path) and os.access(file_path, os.R_OK):
             config = RobotConfig.from_gui_settings()
 
-            AutoBuilder.configure(
-                lambda: self._drivetrain.get_state().pose,  # Supplier of current robot pose
-                self._drivetrain.reset_pose,  # Consumer for seeding pose against auto
-                lambda: self._drivetrain.get_state().speeds,  # Supplier of current robot speeds
+            if isinstance(self._drivetrain, CtreDriveSubsystem):
+
+                def pose_supplier() -> Pose2d:
+                    return self._drivetrain.get_state().pose
+
+                reset_pose: Callable[[Pose2d], None] = self._drivetrain.reset_pose
+
+                def speeds_supplier() -> ChassisVelocities:
+                    return self._drivetrain.get_state().speeds
+
                 # Consumer of ChassisVelocities and feedforwards to drive the robot
                 # TODO:  Create a 'drive-with-path-planned' and set it to following
                 #        see 'drivePathPlanned' in westwood project. Also it calls
                 #        and does a log for each time called'.
-                lambda speeds, feedforwards: self._drivetrain.set_control(
-                    self._drivetrain.apply_robot_speeds.with_speeds(
-                        ChassisVelocities.discretize(speeds, self._container.robot.period)
+                def output(speeds: ChassisVelocities, feedforwards: DriveFeedforwards) -> None:
+                    self._drivetrain.set_control(
+                        self._drivetrain.apply_robot_speeds.with_speeds(
+                            ChassisVelocities.discretize(speeds, self._drivetrain.robot.getPeriod())
+                        )
+                        .with_wheel_force_feedforwards_x(feedforwards.robot_relative_forces_x_newtons)
+                        .with_wheel_force_feedforwards_y(feedforwards.robot_relative_forces_y_newtons)
                     )
-                    .with_wheel_force_feedforwards_x(feedforwards.robot_relative_forces_x_newtons)
-                    .with_wheel_force_feedforwards_y(feedforwards.robot_relative_forces_y_newtons)
-                ),
-                PPHolonomicDriveController(
-                    # PID constants for translation
-                    PIDConstants(10.0, 0.0, 0.0),
-                    # PID constants for rotation
-                    PIDConstants(7.0, 0.0, 0.0),
-                ),
-                config,
-                # Assume the path needs to be flipped for Red vs Blue, this is normally the case
-                lambda: (DriverStationBackend.get_alliance() or Alliance.BLUE) == Alliance.RED,
-                self._drivetrain,  # Subsystem for requirements
-            )
+
+                controller: PathFollowingController = PPHolonomicDriveController(
+                    PIDConstants(10.0, 0.0, 0.0),  # PID constants for translation
+                    PIDConstants(7.0, 0.0, 0.0),  # PID constants for rotation
+                )
+                robot_config: RobotConfig = config
+
+                def should_flip_path() -> bool:
+                    return (DriverStationBackend.get_alliance() or Alliance.RED) == Alliance.BLUE
+
+                subsystem: Subsystem = self._drivetrain
+
+                AutoBuilder.configure(
+                    pose_supplier,  # Supplier of current robot pose
+                    reset_pose,  # Consumer for seeding pose against auto
+                    speeds_supplier,  # Supplier of current robot speeds
+                    output,
+                    controller,
+                    robot_config,
+                    should_flip_path,
+                    subsystem,  # Subsystem for requirements
+                )
+            else:
+                raise NotImplementedError("Only CTRE/Phoenix6 drivetrains are currently supported")
 
             # Setup pykit support in PathPlanner
             command_count: dict[str, int] = {}
@@ -124,8 +147,6 @@ class PathPlanner:
         :param default_auto_name: the name of the default auto to be selected in the chooser
         :return: a sendable chooser object populated with all of PathPlannerAutos in the project
         """
-        print("TODO: PathPlanner is not yet supported in 2027.")
-
         if not AutoBuilder.is_configured():
             raise RuntimeError("AutoBuilder was not configured before attempting to build an auto chooser")
 

@@ -179,7 +179,6 @@ class ApproachTag(BaseCommand):  # pylint: disable=too-many-instance-attributes
             return ApproachTag(drivetrain, **kwargs)
 
         # Register the function itself
-        print("TODO: PathPlanner is not yet supported in 2027.  Skipping auto builder configuration.")
         NamedCommands.register_command(command().name, command())
 
     def is_ready(self, min_required_object_size=0.3):
@@ -190,10 +189,10 @@ class ApproachTag(BaseCommand):  # pylint: disable=too-many-instance-attributes
         self.KPMULT_ROTATION = Tunable(settings, prefix, "GainRot", 0.8, (0.1, 8.0))  # gail for how quickly to rotate
 
         # acceptable width of glide path, in inches
-        self.GLIDE_PATH_WIDTH_INCHES = Tunable(settings, prefix, "Tolernce", 2.0, (0.5, 4.0))
+        self.GLIDE_PATH_WIDTH_INCHES = Tunable(settings, prefix, "Tolerance", 2.0, (0.5, 4.0))
 
         # if plus minus 30 degrees from desired heading, forward motion is allowed before final approach
-        self.DESIRED_HEADING_RADIUS = Tunable(settings, prefix, "Headng+-", 30, (5, 45))
+        self.DESIRED_HEADING_RADIUS = Tunable(settings, prefix, "Heading+-", 30, (5, 45))
 
         # shape pre final approach: 2 = use parabola for before-final-approach trajectory, 3.0 = use cubic curve, etc.
         self.APPROACH_SHAPE = Tunable(settings, prefix, "TrjShape", 3.0, (2.0, 8.0))
