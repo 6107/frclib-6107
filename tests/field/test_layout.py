@@ -37,7 +37,7 @@ def test_tag_lookup():
 def test_defaults_and_accepts_mapping():
     layout = FieldLayout("Empty", 1.0, 2.0)
     assert len(layout) == 0
-    assert layout.coordinates is FieldCoordinates.BLUE_ORIGIN_2026
+    assert layout.coordinates is FieldCoordinates.CENTER_RED_2027
 
     mapped = FieldLayout("Mapped", 1.0, 2.0, tags={7: FieldTag(7, Pose3d())})
     assert mapped.has_tag(7)

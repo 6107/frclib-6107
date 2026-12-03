@@ -3,9 +3,9 @@
 Year-independent support for **the field** and **AprilTags**. Season specific data (which fields exist, game
 logic such as zones/scoring locations) lives in the team's robot project and is handed to these objects.
 
-> **Status:** The unit tests (`tests/field`) pass, but nothing here has run on a robot or with real vision
-> hardware yet. The 2027 field coordinate system has changed but field data is not currently available, so
-> the **2026 coordinates are in use** (see [Coordinate systems](#coordinate-systems)).
+> **Status:**  The 2027 field coordinate system has changed but field data is not currently available, so
+> the field from 2026 is being used instead and converted to the 2027 coordinates in real time
+> [Coordinate systems](#coordinate-systems)).
 
 ## Terminology
 

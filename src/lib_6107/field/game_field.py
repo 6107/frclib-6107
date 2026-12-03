@@ -167,6 +167,20 @@ class GameField:
         return self._layout.origin if self._layout else None
 
     @property
+    def x_y_bounds(self) -> tuple(meters, meters, meters, meters):
+        """
+        Get X, Y max/min for the field
+
+        Returns   x-min, y-min, x-max, y-max
+        """
+        match self.coordinates:
+            case FieldCoordinates.BLUE_ORIGIN_2026:
+                return 0, 0, self.field_length, self.field_width
+
+            case FieldCoordinates.CENTER_RED_2027:
+                return -self.field_length / 2, -self.field_width / 2, self.field_length / 2, self.field_width / 2
+
+    @property
     def tags(self) -> list[FieldTag]:
         """All AprilTags on the current field (empty if no layout)"""
         return list(self._layout) if self._layout else []
@@ -281,15 +295,6 @@ class GameField:
         key = self._selector.poll()
         if key is not None:
             self.set_field(key)
-
-    # ------------------------------------------------------------------ #
-    # Year-specific hooks
-
-    def in_blue_alliance_zone(self, x: meters) -> bool:
-        raise NotImplementedError("in_blue_alliance_zone: Implement in subclass")
-
-    def in_red_alliance_zone(self, x: meters) -> bool:
-        raise NotImplementedError("in_red_alliance_zone: Implement in subclass")
 
     # ------------------------------------------------------------------ #
     # Internals

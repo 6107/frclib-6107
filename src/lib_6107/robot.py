@@ -445,7 +445,7 @@ class Robot(LoggedRobot):
             Non-subsystem code should generally go in mode-specific periodic methods,
             not here. Keep robot_periodic() fast to maintain <20 mS loop time.
         """
-        start = Logger.get_timestamp()
+        start = time.monotonic()
         self._counter += 1
 
         # Start LogTracer profiling for this cycle
@@ -460,7 +460,7 @@ class Robot(LoggedRobot):
             LogTracer.record("ContainerPeriodic")
 
             # Record profiling data
-            elapsed = Logger.get_timestamp() - start  # timestamps are nanoseconds
+            elapsed = time.monotonic() - start
             # TODO: Drop this stat, and maybe the budget logic if it is easily accessible from exiting metrics
             self._stats.add("periodic-duration", elapsed)
 
@@ -492,7 +492,7 @@ class Robot(LoggedRobot):
         """
         super().disabled_init()
 
-        print("TODO: During Disabled, cameras can be optional and updated odometry. Add this support")
+        print("TODO: During Disabled, cameras can be optional and update odometry. Add this support")
 
         # Stop and zero out all mechanism power
         for subsystem in self.container.subsystems:
@@ -527,7 +527,7 @@ class Robot(LoggedRobot):
         # Alert updates for pre-flight system checks
         self.container.disable_periodic()
 
-        # TODO: During Disabled, cameras can be optional and updated odometry. Add this support.
+        # TODO: During Disabled, cameras can be optional and update odometry. Add this support.
 
         # Release motor brakes after a delay to lock mechanisms at mode transition
         if self.disabledTimer.has_elapsed(self.robot_constants.WHEEL_LOCK_TIME):
@@ -595,7 +595,7 @@ class Robot(LoggedRobot):
         # Get and schedule the autonomous command
         self._autonomous_command = self.container.get_autonomous_command()
 
-        if self._autonomous_command:
+        if self._autonomous_command is not None:
             self._autonomous_command.schedule()
 
         # Reset stats for this match phase

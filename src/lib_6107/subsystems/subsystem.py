@@ -32,7 +32,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-# @autologgable_output
 class SubsystemBase(Subsystem):
     """
     A subsystem base class that primarily is used to add metadata at robot initialization
@@ -126,7 +125,7 @@ class SubsystemBase(Subsystem):
         """
         self._physics_controller = physics_controller
 
-    def update_sim(self, _now: float | int, tm_diff: float | int) -> amperes | None:
+    def update_sim(self, now: float | int, tm_diff: float | int) -> amperes | None:
         """
         Called when the simulation parameters for the program need to be updated.
         This function is called from the '_simulationPeriodic' function of the
@@ -139,7 +138,7 @@ class SubsystemBase(Subsystem):
         that function uses pykit's logging method, you should use those values in
         your simulation.
 
-        :param _now:    The current time as a float
+        :param now:     The current time as a float
         :param tm_diff: The amount of time that has passed since the last
                         time that this function was called
 

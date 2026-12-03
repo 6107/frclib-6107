@@ -35,7 +35,7 @@ class DriveConstants:
 
     GyroType: str = "Pigeon2"  # Gyro type used in the drive subsystem
     GyroReversed: bool = False  # Whether the gyro is reversed
-    gyro: Gyro = None
+    gyro: Gyro = None  # Note: A gyro is always required in lib_6107
 
     DriveSlewRate: float = 2  # percent per second (1 = 100%)
     RotationSlewRate: float = 2  # percent per second (1 = 100%)

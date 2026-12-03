@@ -25,7 +25,7 @@ from phoenix6.hardware.cancoder import CANcoder
 from phoenix6.hardware.talon_fx import TalonFX
 from phoenix6.swerve.swerve_module import SwerveModule
 from wpimath import Rotation2d, SwerveModulePosition, SwerveModuleVelocity
-from wpimath.units import amperes, meters, meters_per_second, radians_to_rotations
+from wpimath.units import amperes, meters, meters_per_second, radians_to_rotations, rotations_to_radians
 
 from lib_6107.pykit.logger import Logger
 from lib_6107.pykit.logtracer import LogTracer
@@ -206,6 +206,13 @@ class CtreSwerveModule(SwerveModuleIO):
             LogTracer.record_total()
 
     def update_inputs(self, inputs: SwerveModuleIO.SwerveModuleIOInputs) -> None:
+        """
+        Update the swerve module I/O inputs.
+
+        Args:
+            inputs (SwerveModuleIOInputs): The swerve module I/O inputs to update.
+        """
+        # Validate all componetns of this module
         inputs.drive_connected = StatusSignal.is_all_good(
             self.drive_position,
             self.drive_velocity,
@@ -213,7 +220,6 @@ class CtreSwerveModule(SwerveModuleIO):
             self.drive_supply_current,
             self.drive_torque_current,
         )
-
         inputs.steer_connected = StatusSignal.is_all_good(
             self.turn_position,
             self.turn_velocity,
@@ -221,24 +227,21 @@ class CtreSwerveModule(SwerveModuleIO):
             self.turn_supply_current,
             self.turn_torque_current,
         )
-
         inputs.encoder_connected = StatusSignal.is_all_good(self.turn_absolute_position)
 
-        # inputs.drive_position = self.drive_position.value * constants.RADIANS_PER_REVOLUTION
-        # inputs.drive_velocity = self.drive_velocity.value * constants.RADIANS_PER_REVOLUTION
-        inputs.drive_position = radians_to_rotations(self.drive_position.value)
-        inputs.drive_velocity = radians_to_rotations(self.drive_velocity.value)
+        # Update drive inputs
+        inputs.drive_position = rotations_to_radians(self.drive_position.value)
+        inputs.drive_velocity = rotations_to_radians(self.drive_velocity.value)
         inputs.drive_applied = self.drive_applied.value
         inputs.drive_supply_current = self.drive_supply_current.value
         inputs.drive_torque_current = self.drive_torque_current.value
 
-        # inputs.turn_position = self.turn_position.value * constants.RADIANS_PER_REVOLUTION
-        # inputs.turn_velocity = self.turn_velocity.value * constants.RADIANS_PER_REVOLUTION
-        inputs.turn_position = radians_to_rotations(self.turn_position.value)
-        inputs.turn_velocity = radians_to_rotations(self.turn_velocity.value)
+        # Update turn inputs
+        inputs.turn_position = rotations_to_radians(self.turn_position.value)
+        inputs.turn_velocity = rotations_to_radians(self.turn_velocity.value)
         inputs.turn_applied = self.turn_applied.value
         inputs.turn_supply_current = self.turn_supply_current.value
         inputs.turn_torque_current = self.turn_torque_current.value
 
-        # inputs.turn_absolute_position = self.turn_absolute_position.value * constants.RADIANS_PER_REVOLUTION
-        inputs.turn_absolute_position = radians_to_rotations(self.turn_absolute_position.value)
+        # Update odometry inputs
+        inputs.turn_absolute_position = rotations_to_radians(self.turn_absolute_position.value)

@@ -130,7 +130,7 @@ class Gyro(GyroIO):
 
         self._gyro = None
         self._reversed = is_reversed
-        self._sim_gyro: Gyro | None = None
+        self._sim_gyro: Gyro = None
         self._physics_controller: PhysicsEngine | None = None
         self._inputs = GyroIO.GyroIOInputs()
 
@@ -166,7 +166,7 @@ class Gyro(GyroIO):
         update_frequency: hertz = -1,
         inst: Any | None = None,
         mount_orientation: Any = "flat",
-    ) -> Gyro | None:
+    ) -> Gyro:
         """Factory method to create a gyro instance by type name.
 
         Supports multiple gyro implementations and returns the appropriate
@@ -189,8 +189,7 @@ class Gyro(GyroIO):
                 "flat", "landscape" or "portrait". Ignored by other types. Default "flat".
 
         Returns:
-            Optional[Gyro]: Instance of requested gyro type, or None if type
-                not supported or creation failed.
+            Gyro: Instance of requested gyro type
 
         Example:
             # Create a Pigeon2 on CAN device 0 with 50 Hz updates
@@ -221,9 +220,8 @@ class Gyro(GyroIO):
 
                 except ImportError as e:
                     logger.warning("Onboard IMU is not available: %s", e)
-                    return None
 
-        return None
+        raise RuntimeError(f"Unknown gyro type {gyro_type}")
 
     def initialize(self) -> None:
         """Perform initialization steps to prepare the gyro for operation.

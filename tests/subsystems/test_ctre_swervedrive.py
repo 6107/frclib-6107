@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from wpimath import Rotation2d, SwerveModulePosition, SwerveModuleVelocity
-from wpimath.units import radians_to_rotations
+from wpimath.units import radians_to_rotations, rotations_to_radians
 
 import lib_6107.subsystems.drivetrain.ctre_swervedrive as mod
 from lib_6107.subsystems.drivetrain.ctre_swervedrive import CtreSwerveModule
@@ -136,8 +136,9 @@ def test_update_inputs_copies_signal_values(module):
     with patch.object(mod.StatusSignal, "is_all_good", return_value=True):
         module.update_inputs(inputs)
     assert inputs.drive_connected and inputs.steer_connected and inputs.encoder_connected
-    assert inputs.drive_position == pytest.approx(radians_to_rotations(1.5))
-    assert inputs.turn_absolute_position == pytest.approx(radians_to_rotations(1.5))
+    assert inputs.drive_position == pytest.approx(rotations_to_radians(1.5))
+    assert inputs.turn_velocity == pytest.approx(rotations_to_radians(1.5))
+    assert inputs.turn_absolute_position == pytest.approx(rotations_to_radians(1.5))
     assert inputs.drive_applied == 1.5
     assert inputs.turn_torque_current == 1.5
 

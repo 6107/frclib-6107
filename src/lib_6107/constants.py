@@ -278,41 +278,35 @@ class SimulationConstants:
 
     Attributes:
         BLUE_START_LINE (meters): X coordinate of blue alliance starting line.
-            Calculated from 2026 field: 182.11 inches − 47 inches (robot) ÷ 2 − 2 inches.
+
         RED_START_LINE (meters): X coordinate of red alliance starting line.
-            Mirror of BLUE_START_LINE across field centerline (16.54 m field width).
+
         BLUE_TEST_POSE (Dict[int, Pose2d]): Starting poses for blue alliance
             by location (1=left, 2=center, 3=right). Each pose includes position
             and rotation. Blue alliance poses face field (rotation π).
+
         RED_TEST_POSE (Dict[int, Pose2d]): Starting poses for red alliance
             by location (1=left, 2=center, 3=right). Red alliance poses face
             opposite direction (rotation 0).
     """
 
-    # TODO: These are field constants and also year specific.  Find a better way to support
-    #       them while also providing a default (or an exception) if they are not initialized
-    #
-    # TODO: Since we are focusing on 2027 as our first official release, make sure we
-    #       update the coordinate system to the new 2027 system. Mainly need to be aligned with
-    #       the april tag coordinates we are working with.
-    #
-    BLUE_START_LINE: meters = inches_to_meters(182.11 - (47 / 2) - 2)
+    BLUE_START_LINE: meters = 0
     """X coordinate of blue alliance starting line in meters."""
 
-    RED_START_LINE: meters = 16.54 - inches_to_meters(182.11 - (47 / 2) - 2)
+    RED_START_LINE: meters = 0
     """X coordinate of red alliance starting line in meters (field-mirrored)."""
 
     BLUE_TEST_POSE = {
-        1: Pose2d(BLUE_START_LINE, 7.3, Rotation2d(math.pi)),
-        2: Pose2d(BLUE_START_LINE, 6.16, Rotation2d(math.pi)),
-        3: Pose2d(BLUE_START_LINE, 0.9, Rotation2d(math.pi)),
+        1: Pose2d(BLUE_START_LINE, 0, 0),
+        2: Pose2d(BLUE_START_LINE, 0, 0),
+        3: Pose2d(BLUE_START_LINE, 0, 0),
     }
     """Blue alliance starting poses by location (1=left, 2=center, 3=right)."""
 
     RED_TEST_POSE = {
-        1: Pose2d(RED_START_LINE, 0.9, 0),
-        2: Pose2d(RED_START_LINE, 1.9, 0),
-        3: Pose2d(RED_START_LINE, 7.3, 0),
+        1: Pose2d(RED_START_LINE, 0, Rotation2d(math.pi)),
+        2: Pose2d(RED_START_LINE, 0, Rotation2d(math.pi)),
+        3: Pose2d(RED_START_LINE, 0, Rotation2d(math.pi)),
     }
     """Red alliance starting poses by location (1=left, 2=center, 3=right)."""
 

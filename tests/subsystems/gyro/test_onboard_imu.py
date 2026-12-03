@@ -199,9 +199,10 @@ def test_factory_creates_onboard_imu(hardware, real_mode):
     assert Gyro.create("ONBOARD", is_reversed=True, inst=hardware).gyro_type == "OnboardIMU"
 
 
-def test_factory_returns_none_when_unavailable(monkeypatch):
+def test_factory_raises_when_unavailable(monkeypatch):
     monkeypatch.delattr(wpilib, "OnboardIMU", raising=False)
-    assert Gyro.create("onboard", is_reversed=False) is None
+    with pytest.raises(RuntimeError):
+        Gyro.create("onboard", is_reversed=False)
 
 
 def test_factory_builds_real_wpilib_imu():
