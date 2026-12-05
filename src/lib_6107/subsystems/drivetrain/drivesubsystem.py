@@ -43,6 +43,8 @@ from typing import TYPE_CHECKING
 from commands2 import Command
 from commands2.sysid import SysIdRoutine
 from phoenix6 import SignalLogger, swerve, units, utils
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from wpilib import Alliance, DriverStationBackend, Field2d, Notifier, RobotBase, RobotController
 from wpilib.sysid import SysIdRoutineLog
 from wpimath import (
@@ -58,8 +60,6 @@ from wpimath import (
 from wpimath.units import amperes, degrees, meters_per_second, radians_per_second, seconds
 
 from lib_6107.field.game_field import GameField
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.constants import DriveConstants
 from lib_6107.subsystems.gyro.gyro import Gyro
 from lib_6107.subsystems.pykit.swervedrive_io import SwerveModuleIO

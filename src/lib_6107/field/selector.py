@@ -36,7 +36,7 @@ DEFAULT_SELECTOR_NAME = "Field Selector"
 
 
 def _default_chooser_factory(name: str) -> Any:
-    from lib_6107.pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
+    from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
 
     return LoggedDashboardChooser(name)
 

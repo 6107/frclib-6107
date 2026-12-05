@@ -40,23 +40,24 @@ classifiers = [
 ]
 # Core dependencies installed via pip
 dependencies = [
-    "wpilib                  >= 2027.0.0a8",
-    "robotpy                 >= 2027.0.0a8",
-    "robotpy-hal             >= 2027.0.0a8",
-    "robotpy-apriltag        >= 2027.0.0a8",
-    "robotpy-fields          >= 2027.0.0a8",
-    "robotpy-navx            >= 2027.0.0a1",
-    "robotpy-commands-v2     >= 2027.0.0a8",
-    "robotpy-cli             >= 2027.0.1b2",
-    "robotpy-rev             >= 2027.0.0a8",
-    "robotpy-cscore          >= 2027.0.0a8",
-    "pyntcore                >= 2027.0.0a8",
-    "phoenix6                >= 26.70.0a2",
-    "photonlibpy             >= 2026.3.4",
-    "limelightlib-python     >= 0.9.6",
-    "opencv-python           == 5.1.0.95",
-    "cpy6107                 >= 2027.0.0a8.post14",
-    "pathplannerlib          >= 2027.0.0.0a8",
+    "wpilib               >= 2027.0.0a8",
+    "robotpy              >= 2027.0.0a8",
+    "robotpy-hal          >= 2027.0.0a8",
+    "robotpy-apriltag     >= 2027.0.0a8",
+    "robotpy-fields       >= 2027.0.0a8",
+    "robotpy-navx         >= 2027.0.0a1",
+    "robotpy-commands-v2  >= 2027.0.0a8",
+    "robotpy-cli          >= 2027.0.1b2",
+    "robotpy-rev          >= 2027.0.0a8",
+    "robotpy-cscore       >= 2027.0.0a8",
+    "pyntcore             >= 2027.0.0a8",
+    "phoenix6             >= 26.70.0a2",
+    "photonlibpy          >= 2026.3.4",
+    "limelightlib-python  >= 0.9.6",
+    "opencv-python        == 5.1.0.95",
+    "cpy6107              >= 2027.0.0a8.post14",
+    "pathplannerlib       >= 2027.0.0.0a8",
+    "pykit                >= 2027.0.0.0a8",
 ]
 
 [build-system]
@@ -96,10 +97,12 @@ dev = [
     "commitizen  >= 3.0.2",
     "pre-commit  >= 4.7.0",
     "pathplannerlib >= 2027.0.0.0a8",
+    "pykit       >= 2027.0.0.0a8",
 ]
 
 [tool.uv.sources]
 pathplannerlib = { path = "../pathplanner/pathplannerlib-python", editable = true }
+pykit = { path = "../pykit-6107", editable = true }
 
 [project.urls]
 Homepage = "https://cyberjagzz.org"

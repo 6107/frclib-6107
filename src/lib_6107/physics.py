@@ -46,11 +46,10 @@ References:
 import logging
 from typing import TYPE_CHECKING
 
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from wpilib.simulation import BatterySim, RoboRioSim
 from wpimath.units import amperes
-
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 
 if TYPE_CHECKING:
     from lib_6107.robot import Robot

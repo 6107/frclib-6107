@@ -21,9 +21,8 @@ import logging
 from typing import TYPE_CHECKING
 
 from commands2 import Command, Subsystem
+from pykit.logger import Logger
 from wpilib import RobotBase
-
-from lib_6107.pykit.logger import Logger
 
 if TYPE_CHECKING:
     from subsystems.drivetrain.drivesubsystem import DriveSubsystem

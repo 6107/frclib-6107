@@ -26,12 +26,12 @@ from typing import TYPE_CHECKING
 
 # from constants import MAX_SPEED # TODO: Provide a way to init constants...
 from pathplannerlib.auto import NamedCommands
+from pykit.logger import Logger
 from wpimath import Rotation2d, Translation2d
 from wpimath.units import degrees
 
 from lib_6107.commands.command import BaseCommand
 from lib_6107.commands.drivetrain.aimtodirection import AimToDirectionConstants
-from lib_6107.pykit.logger import Logger
 
 if TYPE_CHECKING:
     from subsystems.drivetrain.drivesubsystem import DriveSubsystem

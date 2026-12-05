@@ -15,6 +15,8 @@
 #    Jemison High School - Huntsville Alabama                              #
 # ------------------------------------------------------------------------ #
 
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from wpimath import (
     ChassisVelocities,
     Pose2d,
@@ -25,9 +27,6 @@ from wpimath import (
     SwerveModulePosition,
 )
 from wpimath.units import meters, radians_per_second, seconds
-
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 
 ModulePositionType = tuple[SwerveModulePosition, SwerveModulePosition, SwerveModulePosition, SwerveModulePosition]
 

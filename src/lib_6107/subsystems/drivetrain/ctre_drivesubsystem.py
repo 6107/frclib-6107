@@ -33,11 +33,11 @@ from phoenix6.swerve.swerve_drivetrain import SwerveDrivetrain
 from phoenix6.swerve.utility.kinematics import (
     ChassisVelocities,  # TODO: Can we convert to wpimath units more easily than using vendor specific objects in common base code
 )
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from wpimath import Pose2d, Pose3d, Rotation2d, SwerveDrive4Kinematics, SwerveModulePosition, SwerveModuleVelocity
 from wpimath.units import meters
 
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.constants import DriveConstants
 from lib_6107.subsystems.drivetrain.ctre_swervedrive import CtreSwerveModule
 from lib_6107.subsystems.drivetrain.drivesubsystem import DriveSubsystem, SwerveModuleStates

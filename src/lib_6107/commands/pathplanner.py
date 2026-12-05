@@ -29,6 +29,8 @@ from pathplannerlib.auto import AutoBuilder, RobotConfig
 from pathplannerlib.controller import PathFollowingController, PIDConstants, PPHolonomicDriveController
 from pathplannerlib.logging import PathPlannerLogging
 from pathplannerlib.util import DriveFeedforwards
+from pykit.logger import Logger
+from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
 from wpilib import Alliance, DriverStationBackend, get_deploy_directory
 from wpimath import ChassisVelocities, Pose2d
 
@@ -37,8 +39,6 @@ from lib_6107.commands.drivetrain.arcade_drive import ArcadeDrive
 from lib_6107.commands.drivetrain.gotopoint import GoToPoint
 from lib_6107.commands.drivetrain.swervetopoint import SwerveMove, SwerveToPoint
 from lib_6107.commands.vision.approach_tag import ApproachTag
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
 from lib_6107.subsystems.drivetrain.ctre_drivesubsystem import CtreDriveSubsystem
 
 if TYPE_CHECKING:

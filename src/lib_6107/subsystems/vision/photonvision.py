@@ -20,11 +20,11 @@ from typing import TYPE_CHECKING, Any
 
 from photonlibpy import PhotonCamera, PhotonPoseEstimator
 from photonlibpy.targeting.photonPipelineResult import MultiTargetPNPResult, PhotonPipelineResult, PhotonTrackedTarget
+from pykit.logtracer import LogTracer
 from wpimath import Pose3d, Rotation2d, Transform3d
 from wpimath.units import amperes, degrees, meters, milliseconds, percent, seconds
 
 from lib_6107.field.game_field import FieldChange, GameField
-from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.pykit.vision_io import PoseObservation, PoseObservationType, TargetObservation, VisionIO
 from lib_6107.subsystems.vision.visionsubsystem import VisionSubsystem, VisionTargetData
 

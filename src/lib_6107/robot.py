@@ -58,18 +58,18 @@ from commands2 import CommandScheduler
 from commands2.command import Command
 from ntcore import NetworkTableInstance
 from pathplannerlib.pathfinding import LocalADStar, Pathfinding
+from pykit.loggedrobot import LoggedRobot
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
+from pykit.networktables.nt4Publisher import NT4Publisher
+from pykit.wpilog.wpilogreader import WPILOGReader
+from pykit.wpilog.wpilogwriter import WPILOGWriter
 from wpilib import DriverStationBackend, Timer
 
 from lib_6107.constants import ROBOT_MODE, NetworkConstants, RobotConstants, RobotModes, SimulationConstants
 from lib_6107.dashboard.elastic_setup import ElasticDashboardServer
 from lib_6107.dashboard.elastic_utils import Notification, select_tab, send_notification
 from lib_6107.physics import PhysicsEngine
-from lib_6107.pykit.loggedrobot import LoggedRobot
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
-from lib_6107.pykit.networktables.nt4Publisher import NT4Publisher
-from lib_6107.pykit.wpilog.wpilogreader import WPILOGReader
-from lib_6107.pykit.wpilog.wpilogwriter import WPILOGWriter
 from lib_6107.robotcontainer import RobotContainer
 from lib_6107.util import telemetry_mode
 from lib_6107.util.phoenix6.signals import Phoenix6Signals

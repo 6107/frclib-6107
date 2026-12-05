@@ -61,11 +61,11 @@ import logging
 import math
 from typing import TYPE_CHECKING, Any
 
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from wpimath import Rotation2d
 from wpimath.units import degrees, degrees_per_second, hertz, radians_per_second
 
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.pykit.gyro_io import GyroIO
 
 if TYPE_CHECKING:

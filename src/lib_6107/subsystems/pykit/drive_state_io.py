@@ -1,8 +1,7 @@
 from dataclasses import dataclass
 
+from pykit.autolog import autolog
 from wpimath.units import meters, meters_per_second, radians, radians_per_second, seconds
-
-from lib_6107.pykit.autolog import autolog
 
 
 class DriveStateIO:

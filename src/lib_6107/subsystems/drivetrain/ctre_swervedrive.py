@@ -24,11 +24,11 @@ from phoenix6.controls import MotionMagicVoltage, VelocityTorqueCurrentFOC
 from phoenix6.hardware.cancoder import CANcoder
 from phoenix6.hardware.talon_fx import TalonFX
 from phoenix6.swerve.swerve_module import SwerveModule
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from wpimath import Rotation2d, SwerveModulePosition, SwerveModuleVelocity
 from wpimath.units import amperes, meters, meters_per_second, radians_to_rotations, rotations_to_radians
 
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.pykit.swervedrive_io import SwerveModuleIO
 from lib_6107.util.phoenix6.signals import Phoenix6Signals
 

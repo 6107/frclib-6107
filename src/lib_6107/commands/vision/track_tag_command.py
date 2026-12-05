@@ -19,10 +19,10 @@ from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
+from pykit.logger import Logger
 from wpimath import PIDController
 
 from lib_6107.commands.command import BaseCommand
-from lib_6107.pykit.logger import Logger
 from lib_6107.subsystems.vision.visionsubsystem import VisionSubsystem
 
 if TYPE_CHECKING:

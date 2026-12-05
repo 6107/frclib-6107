@@ -21,6 +21,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from ntcore import NetworkTable, NetworkTableInstance
+from pykit.logger import Logger
 from robotpy_apriltag import AprilTagDetector
 from wpimath import Pose2d, Pose3d, Transform3d
 from wpimath.units import amperes, degrees, milliseconds, percent, seconds
@@ -28,7 +29,6 @@ from wpiutil import Alert
 
 from lib_6107.constants import ROBOT_MODE, RobotModes
 from lib_6107.field.game_field import FieldChange, GameField
-from lib_6107.pykit.logger import Logger
 from lib_6107.subsystems.pykit.vision_io import PoseObservation, PoseObservationType, VisionIO
 from lib_6107.subsystems.subsystem import SubsystemBase
 

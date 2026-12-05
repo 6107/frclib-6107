@@ -21,11 +21,11 @@ import os
 from typing import TYPE_CHECKING
 
 from ntcore import NetworkTableInstance
+from pykit.alertlogger import ALERT_TOPIC_ROOT, AlertLogger
 from wpilib import DriverStationBackend, RobotBase
 from wpiutil import Alert
 
 from lib_6107.dashboard.preflight import PreflightChecklist
-from lib_6107.pykit.alertlogger import ALERT_TOPIC_ROOT, AlertLogger
 
 if TYPE_CHECKING:
     from lib_6107.robotcontainer import RobotContainer

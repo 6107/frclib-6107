@@ -65,6 +65,7 @@ from typing import TYPE_CHECKING
 from commands2 import Command, InstantCommand, PrintCommand, button
 from commands2.button import CommandXboxController
 from ntcore import NetworkTableInstance
+from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
 from wpilib import Alliance, DriverStationBackend, Field2d, RobotBase, get_deploy_directory
 from wpimath import Pose2d
 from wpimath.units import meters, meters_per_second, radians_per_second, rotations_to_radians, seconds
@@ -72,7 +73,6 @@ from wpimath.units import meters, meters_per_second, radians_per_second, rotatio
 from lib_6107.commands.pathplanner import PathPlanner
 from lib_6107.dashboard.alerts import RobotAlerts
 from lib_6107.field.game_field import GameField
-from lib_6107.pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
 from lib_6107.subsystems.subsystem import SubsystemBase
 from lib_6107.subsystems.vision.visionsubsystem import VisionSubsystem
 

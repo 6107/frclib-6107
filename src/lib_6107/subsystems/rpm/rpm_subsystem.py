@@ -72,6 +72,8 @@ from typing import TYPE_CHECKING, Any
 from commands2.command import Command
 from commands2.sysid import SysIdRoutine
 from phoenix6.hardware import TalonFX
+from pykit.logger import Logger
+from pykit.logtracer import LogTracer
 from rev import (
     SparkBaseConfig,
     SparkClosedLoopController,
@@ -93,8 +95,6 @@ from wpimath.units import (
     volts,
 )
 
-from lib_6107.pykit.logger import Logger
-from lib_6107.pykit.logtracer import LogTracer
 from lib_6107.subsystems.pykit.rpm_mechanism_io import RpmMechanismIO
 from lib_6107.subsystems.subsystem import SubsystemBase
 
