@@ -5,13 +5,9 @@ This project adheres to [Semantic Versioning](https://semver.org) and formats lo
 
 <!-- cz-countdown-start -->
 
-## v2027.1.0b1.post3 - 12/23/2025
+## v2027.1.0b1.post4 - 12/23/2025
+
  - Fix python version for tox / unit tests
-
-## v2027.1.0b1.post2 - [not published]
- - Marked as 'beta' quality
-
-## v2027.1.0b1.post1 - [not published]
  - More work on 2027 coordinate support
  - Pykit refactoring to move toward a faster pipeline
  - PathPlanner preliminary work for 2026

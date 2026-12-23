@@ -20,7 +20,7 @@
 #
 [project]
 name = "lib_6107"
-version = "2027.1.0b1.post3"  # <robotpy version>[.postN]; matches pykit-6107/cpy6107's PEP 440 scheme
+version = "2027.1.0b1.post4"  # <robotpy version>[.postN]; matches pykit-6107/cpy6107's PEP 440 scheme
 requires-python = ">=3.15"
 #
 description = "Python helper library focused on the CyberJagzz FRC Team 6107 robot requirements"
@@ -148,7 +148,7 @@ indent-style = "space"
 
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "2027.1.0b1.post3"
+version = "2027.1.0b1.post4"
 version_scheme = "pep440"
 tag_format = "v$version"
 version_files = [
