@@ -7,9 +7,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from lib_6107.subsystems.gyro.gyro import Gyro
-from lib_6107.subsystems.gyro.navx_imu import NavX
-from lib_6107.subsystems.pykit.gyro_io import GyroIO
+# 'robotpy-navx' has no 2027.1 beta yet (see pyproject.toml NOTE); skip this NavX-only module
+# cleanly instead of failing collection when it isn't installed.
+pytest.importorskip("navx")
+
+from lib_6107.subsystems.gyro.gyro import Gyro  # noqa: E402
+from lib_6107.subsystems.gyro.navx_imu import NavX  # noqa: E402
+from lib_6107.subsystems.pykit.gyro_io import GyroIO  # noqa: E402
 
 
 @pytest.fixture

@@ -21,11 +21,12 @@ import logging
 from typing import TYPE_CHECKING
 
 from commands2 import Subsystem
-from rev import REVLibError
 from wpilib import RobotBase
 from wpimath.units import amperes, seconds
 
 if TYPE_CHECKING:
+    from rev import REVLibError
+
     from lib_6107.physics import PhysicsEngine
     from lib_6107.robotcontainer import RobotContainer
 

@@ -3,9 +3,14 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-from rev import REVLibError, Signal_SparkFaults, Signal_SparkWarnings, SparkBase
 
-from lib_6107.util.rev.utils import active_flags, handle_faults, signal_value, try_until_ok
+# 'robotpy-rev' has no 2027.1 beta yet (see pyproject.toml NOTE); skip this REV-only module
+# cleanly instead of failing collection when it isn't installed.
+pytest.importorskip("rev")
+
+from rev import REVLibError, Signal_SparkFaults, Signal_SparkWarnings, SparkBase  # noqa: E402
+
+from lib_6107.util.rev.utils import active_flags, handle_faults, signal_value, try_until_ok  # noqa: E402
 
 
 def test_try_until_ok_returns_on_first_success():

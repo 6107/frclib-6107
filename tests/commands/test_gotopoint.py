@@ -30,6 +30,7 @@ def test_optimize():
     assert _optimize(20) == 20
 
 
+@pytest.mark.skip(reason="pathplannerlib has no 2027-compatible release yet (NamedCommands is still camelCase)")
 def test_pathplanner_register():
     assert GoToPoint.pathplanner_register(FakeDrive()) is None
 

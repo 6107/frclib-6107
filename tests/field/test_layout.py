@@ -65,7 +65,10 @@ def test_from_field_id_rebuilt_welded():
     assert layout.length == pytest.approx(16.541)
     assert layout.width == pytest.approx(8.069)
     assert layout.season == "2026"
-    assert layout.get_tag_pose(1).x == pytest.approx(11.87798, abs=1e-4)
+    # robotpy_fields (2027.1.0b1+) returns tag poses in the CENTER_RED_2027 convention (origin at field
+    # center), not the legacy BLUE_ORIGIN_2026 convention. 11.87798 was the old blue-origin x; the new
+    # value is length/2 - 11.87798.
+    assert layout.get_tag_pose(1).x == pytest.approx(-3.6074798, abs=1e-4)
 
 
 def test_from_robotpy_field_matches_library_tag_poses():

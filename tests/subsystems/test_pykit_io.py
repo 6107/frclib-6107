@@ -62,7 +62,7 @@ def test_pose_observation_stores_fields():
 
 
 def test_rpm_inputs_round_trip_new_fields():
-    from lib_6107.pykit.logtable import LogTable
+    from pykit.logtable import LogTable
     from lib_6107.subsystems.pykit.rpm_mechanism_io import RpmMechanismIO
 
     cls = RpmMechanismIO.RpmMechanismIOInputs

@@ -34,7 +34,7 @@ Key Features:
     - Field visualization synchronization
 
 Usage:
-    This class is instantiated by ``Robot.simulation_init`` when running in simulation mode and
+    This class is instantiated by ``Robot.simulation_start`` when running in simulation mode and
     updated from ``Robot.simulation_periodic``.
     Team implementations typically override specific subsystem sim_init() and update_sim()
     methods to model mechanism physics (motor dynamics, pneumatics, etc.).
@@ -48,7 +48,7 @@ from typing import TYPE_CHECKING
 
 from pykit.logger import Logger
 from pykit.logtracer import LogTracer
-from wpilib.simulation import BatterySim, RoboRioSim
+from wpilib.simulation import BatterySim, SystemcoreSim
 from wpimath.units import amperes
 
 if TYPE_CHECKING:
@@ -189,7 +189,7 @@ class PhysicsEngine:
                 # BatterySim.calculate() uses 12V battery model with internal resistance
                 # Returns the voltage under load based on the list of currents drawn
                 battery_voltage = BatterySim.calculate(current_used)
-                RoboRioSim.set_vin_voltage(battery_voltage)
+                SystemcoreSim.set_vin_voltage(battery_voltage)
                 Logger.record_output("Simulation/BatteryVoltage", battery_voltage)
 
         finally:

@@ -61,7 +61,7 @@ def test_alert_publisher_clears_topic_when_alert_deactivates():
 
 
 def test_alert_publisher_feeds_alert_logger_in_process():
-    from lib_6107.pykit.alertlogger import AlertLogger
+    from pykit.alertlogger import AlertLogger
 
     alert = Alert("t_logger", "logged text", Alert.Level.HIGH)
     alert.set(True)

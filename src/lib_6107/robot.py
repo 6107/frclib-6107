@@ -382,7 +382,7 @@ class Robot(LoggedRobot):
                 logging.getLogger("wpilib").setLevel(logging.ERROR)
                 logging.getLogger("commands2").setLevel(logging.ERROR)
 
-    def simulation_init(self):
+    def simulation_start(self):
         """
         Executed ONLY when running in the robot simulator
         """
@@ -479,7 +479,7 @@ class Robot(LoggedRobot):
         finally:
             LogTracer.record_total()
 
-    def disabled_init(self) -> None:
+    def disabled_start(self) -> None:
         """Enter Disabled mode. Called when robot transitions from enabled to disabled.
 
         Initialization tasks:
@@ -488,7 +488,7 @@ class Robot(LoggedRobot):
         - Reset and start disabledTimer (used to delay motor brake release)
         - Call fault_detection("Disabled-Init") on all subsystems
         """
-        super().disabled_init()
+        super().disabled_start()
 
         print("TODO: During Disabled, cameras can be optional and update odometry. Add this support")
 
@@ -537,14 +537,14 @@ class Robot(LoggedRobot):
         if not self.match_started:
             self.container.check_alliance()
 
-    def disabled_exit(self) -> None:
+    def disabled_end(self) -> None:
         """Exit Disabled mode. Called when robot transitions from disabled to enabled.
 
         Cleanup tasks:
         - Stop and reset disabledTimer
         - Call fault_detection("Disabled-Exit") on all subsystems
         """
-        super().disabled_exit()
+        super().disabled_end()
 
         self.disabledTimer.stop()
         self.disabledTimer.reset()
@@ -559,7 +559,7 @@ class Robot(LoggedRobot):
             if hasattr(subsystem, "fault_detection"):
                 subsystem.fault_detection("Disabled-Exit", clear=True, notify=True)
 
-    def autonomous_init(self) -> None:
+    def autonomous_start(self) -> None:
         """Enter Autonomous mode. Called when autonomous period begins.
 
         Initialization tasks:
@@ -576,8 +576,8 @@ class Robot(LoggedRobot):
             Alliance validation may occur here if robot_init() didn't run autonomous
             or teleop mode (e.g., in test mode only).
         """
-        super().autonomous_init()
-        logger.info("autonomous_init: entry")
+        super().autonomous_start()
+        logger.info("autonomous_start: entry")
 
         # Set start time for relative timer tracking
         self.container.set_start_time()
@@ -623,15 +623,15 @@ class Robot(LoggedRobot):
 
         self._stats.add("auto-duration", time.monotonic() - start)
 
-    def autonomous_exit(self) -> None:
+    def autonomous_end(self) -> None:
         """Exit Autonomous mode. Called when autonomous period ends.
 
         Cleanup tasks:
         - Cancel the autonomous command
         - Call fault_detection("Autonomous-Exit") on all subsystems
         """
-        super().autonomous_exit()
-        logger.info("autonomous_exit: entry")
+        super().autonomous_end()
+        logger.info("autonomous_end: entry")
 
         # Cancel any running autonomous command
         if self._autonomous_command:
@@ -642,7 +642,7 @@ class Robot(LoggedRobot):
             if hasattr(subsystem, "fault_detection"):
                 subsystem.fault_detection("Autonomous-Exit", clear=True, notify=True)
 
-    def teleop_init(self) -> None:
+    def teleop_start(self) -> None:
         """Enter Teleop mode. Called when driver control period begins.
 
         Initialization tasks:
@@ -658,8 +658,8 @@ class Robot(LoggedRobot):
             Command cancellation ensures clean transition; teleop commands are
             expected to be triggered by joystick inputs via operator interface.
         """
-        super().teleop_init()
-        logger.debug("*** called teleop_init")
+        super().teleop_start()
+        logger.debug("*** called teleop_start")
 
         # Set start time for match duration tracking
         self.container.set_start_time()
@@ -703,7 +703,7 @@ class Robot(LoggedRobot):
 
         self._stats.add("teleop-duration", time.monotonic() - start)
 
-    def teleop_exit(self) -> None:
+    def teleop_end(self) -> None:
         """Exit Teleop mode. Called when driver control period ends.
 
         Cleanup tasks:
@@ -711,7 +711,7 @@ class Robot(LoggedRobot):
         - Set drivetrain to neutral/straight for safety
         - Call fault_detection("Teleop-Exit") on all subsystems
         """
-        super().teleop_exit()
+        super().teleop_end()
         # ...existing code...
         for subsystem in self.container.subsystems:
             if hasattr(subsystem, "stop") and callable(subsystem.stop):
@@ -725,7 +725,7 @@ class Robot(LoggedRobot):
             if hasattr(subsystem, "fault_detection"):
                 subsystem.fault_detection("Teleop-Exit", clear=True, notify=True)
 
-    def utility_init(self) -> None:
+    def utility_start(self) -> None:
         """
         Enter Test/Utility mode. Called when test mode begins.
 
@@ -735,8 +735,8 @@ class Robot(LoggedRobot):
         Test mode is used for tuning, subsystem verification, and diagnostics
         in the test/tuning environment.
         """
-        super().utility_init()
-        logger.debug("*** called utility_init")
+        super().utility_start()
+        logger.debug("*** called utility_start")
         CommandScheduler.get_instance().cancel_all()
         telemetry_mode.enable_diagnostic_logging()
 
@@ -750,7 +750,7 @@ class Robot(LoggedRobot):
         """
         pass  # TODO: Anything here?
 
-    def utility_exit(self) -> None:
+    def utility_end(self) -> None:
         """
         Exit code for utility mode should go here.
 

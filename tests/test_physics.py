@@ -105,7 +105,7 @@ class TestPhysicsEngineUpdateSim:
 
         with patch("lib_6107.physics.LogTracer"), \
                 patch("lib_6107.physics.BatterySim") as mock_battery, \
-                patch("lib_6107.physics.RoboRioSim") as mock_rio:
+                patch("lib_6107.physics.SystemcoreSim") as mock_rio:
             mock_battery.calculate.return_value = 11.5
             engine.update_sim(1.0, 0.02)
 
@@ -119,7 +119,7 @@ class TestPhysicsEngineUpdateSim:
 
         with patch("lib_6107.physics.LogTracer"), \
                 patch("lib_6107.physics.BatterySim") as mock_battery, \
-                patch("lib_6107.physics.RoboRioSim") as mock_rio:
+                patch("lib_6107.physics.SystemcoreSim") as mock_rio:
             engine.update_sim(1.0, 0.02)
 
         mock_battery.calculate.assert_not_called()

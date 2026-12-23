@@ -224,8 +224,8 @@ def test_periodic(initialized, applied, disabled, alliance):
     c.robot.counter = 100
     c.robot.is_enabled.return_value = True
     with (
-        patch.object(ds_mod.DriverStationBackend, "is_disabled", return_value=disabled),
-        patch.object(ds_mod.DriverStationBackend, "get_alliance", return_value=alliance),
+        patch.object(ds_mod.RobotState, "is_disabled", return_value=disabled),
+        patch.object(ds_mod.MatchState, "get_alliance", return_value=alliance),
     ):
         d.periodic()
     if not initialized:
@@ -247,8 +247,8 @@ def test_periodic_dashboard_cadence_when_enabled():
     c.robot.counter = 23
     c.robot.is_enabled.return_value = True
     with (
-        patch.object(ds_mod.DriverStationBackend, "is_disabled", return_value=False),
-        patch.object(ds_mod.DriverStationBackend, "get_alliance", return_value=None),
+        patch.object(ds_mod.RobotState, "is_disabled", return_value=False),
+        patch.object(ds_mod.MatchState, "get_alliance", return_value=None),
     ):
         d.periodic()
     d._gyro.dashboard_periodic.assert_called_once()

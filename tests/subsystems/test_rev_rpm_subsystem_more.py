@@ -3,7 +3,12 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-from rev import REVLibError, Signal_double
+
+# 'robotpy-rev' has no 2027.1 beta yet (see pyproject.toml NOTE); skip this REV-only module
+# cleanly instead of failing collection when it isn't installed.
+pytest.importorskip("rev")
+
+from rev import REVLibError, Signal_double  # noqa: E402
 from wpimath import DCMotor
 
 from lib_6107.subsystems.pykit.rpm_mechanism_io import RpmMechanismIO
@@ -215,7 +220,7 @@ def test_update_sim_enabled_disabled_none(container):
     sub._robot.is_enabled.return_value = False
     assert sub.update_sim(0, 0.02) is None
     sub._robot.is_enabled.return_value = True
-    with patch("lib_6107.subsystems.rpm.rpm_subsystem.RoboRioSim") as rio:
+    with patch("lib_6107.subsystems.rpm.rpm_subsystem.SystemcoreSim") as rio:
         rio.get_vin_voltage.return_value = 12.0
         assert sub.update_sim(0, 0.02) == 3.0
     sub._sim_motor = None
