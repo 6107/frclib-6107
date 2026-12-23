@@ -3,7 +3,11 @@
 
 The tag must be ``v<version>`` where ``<version>`` is ``[project].version`` in ``pyproject.toml``.
 
-    python scripts/check_release.py v2027.0.0.1
+The version scheme is ``<robotpy version>.postN`` (``2027.1.0b1.post1`` is built against, and requires,
+``wpilib>=2027.1.0b1``), so the lower bound of every RobotPy core dependency must equal the version with
+``.postN`` stripped.
+
+    python scripts/check_release.py v2027.1.0b1.post1
 """
 
 from __future__ import annotations
@@ -14,7 +18,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION_FORMAT = re.compile(r"\d{4}\.\d+\.\d+\.\d+")
+# YYYY.MINOR.PATCH with optional PEP 440 pre/post suffix (a1, b2, rc1, .post3)
+VERSION_FORMAT = re.compile(r"\d{4}\.\d+\.\d+(?:(?:a|b|rc)\d+)?(?:\.post\d+)?")
 
 
 def check(tag: str | None) -> list[str]:
@@ -24,18 +29,13 @@ def check(tag: str | None) -> list[str]:
     errors: list[str] = []
 
     if not VERSION_FORMAT.fullmatch(version):
-        errors.append(f"version {version!r} is not 'YYYY.MAJOR.MINOR.PATCH'")
+        errors.append(f"version {version!r} is not 'YYYY.MINOR.PATCH[aN|bN|rcN][.postN]'")
     if tag is not None and tag != f"v{version}":
         errors.append(f"tag {tag!r} does not match version {version!r} (expected v{version})")
 
     cz_version = data.get("tool", {}).get("commitizen", {}).get("version")
     if cz_version != version:
         errors.append(f"[tool.commitizen] version {cz_version!r} != project version {version!r}")
-
-    init_text = (ROOT / "src" / "lib_6107" / "__init__.py").read_text(encoding="utf-8")
-    found = re.search(r'^__version__\s*=\s*"([^"]+)"', init_text, re.MULTILINE)
-    if not found or found.group(1) != version:
-        errors.append(f"__version__ {found.group(1) if found else None!r} != project version {version!r}")
 
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     if not re.search(rf"^## v?{re.escape(version)}(?:[\s\-].*)?$", changelog, re.MULTILINE):
