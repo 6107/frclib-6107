@@ -15,4 +15,4 @@
 #    Jemison High School - Huntsville Alabama                              #
 # ------------------------------------------------------------------------ #
 
-__version__ = "2027.1.0b1.ste"
+__version__ = "2027.1.0b1.post3"
