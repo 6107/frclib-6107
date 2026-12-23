@@ -38,8 +38,9 @@ This mirrors (and in a couple of spots slightly improves on, see
    `2`), show the user the reported files and use `ask_user` whether to commit/stash first, or - only if they explicitly
    say so - re-run with `-AllowDirty`.
 3. **Version format guard**: Before `release-build` or `publish`, the version in
-   `pyproject.toml`'s `[project].version` must match this project's `YYYY.MAJOR.MINOR.PATCH`
-   scheme (e.g. `2026.0.0.4` = target year, major, minor, patch). The scripts already validate this and block (exit code
+   `pyproject.toml`'s `[project].version` must match this project's PEP 440 `<robotpy/wpilib
+   version>[.postN]` scheme shared with `pykit-6107`/`cpy6107` (e.g. `2027.1.0b1` or
+   `2027.1.0b1.post1`). The scripts already validate this and block (exit code
    `2`) with a clear message if invalid - relay this to the user via
    `ask_user` and do not attempt to auto-fix the version yourself.
 4. **No duplicate publish**: Before `publish`, the scripts check the exact `[project].version`
@@ -50,7 +51,7 @@ This mirrors (and in a couple of spots slightly improves on, see
    release" (see Command → Action Mapping below), always `ask_user` for the release version *before* doing anything
    else - even if they didn't include one in their request. The prompt must remind them of the current version (read
    fresh via `Get-ProjectVersion`) so they have a reference point, e.g. "What version should this release be? (current:
-   2026.0.0.5)". Once you have the version, run `bump-version.ps1 -Version <version>` (which drives Commitizen) before
+      2027.1.0b1)". Once you have the version, run `bump-version.ps1 -Version <version>` (which drives Commitizen) before
    any check/build/publish steps. Never invent, guess, or auto-increment the version yourself.
 6. **Pause for changelog review after every bump**: `bump-version.ps1` regenerates `CHANGELOG.md` and creates a local
    commit + tag, but never pushes. After it succeeds, always show the programmer the new `CHANGELOG.md` entry (e.g. via
@@ -118,8 +119,9 @@ rather than guessing.
 ### Version Bumping with Commitizen
 
 This project uses [Commitizen](https://commitizen-tools.github.io/commitizen/) (`[tool.commitizen]` in
-`pyproject.toml`) to bump the version and update `CHANGELOG.md`. Because the version scheme here is calendar-based
-(`YYYY.MAJOR.MINOR.PATCH`, not semver), bumps are always done with an explicit, user-supplied version rather than
+`pyproject.toml`) to bump the version and update `CHANGELOG.md`. The version scheme is PEP 440
+`<robotpy/wpilib version>[.postN]` (e.g. `2027.1.0b1`, `2027.1.0b1.post1`), matching `pykit-6107`/`cpy6107`'s
+convention, so bumps are always done with an explicit, user-supplied version rather than
 letting Commitizen infer the next version from commit messages.
 
 - **Always ask first**: for "publish a release" and "create a release" requests, `ask_user` for the target version
@@ -133,8 +135,8 @@ letting Commitizen infer the next version from commit messages.
   `src/lib_6107/__init__.py`'s `__version__`), regenerates `CHANGELOG.md`, and creates a commit + a `v<version>` tag -
   this is why `bump-version.ps1` requires a clean working tree (same guard style as `publish`/`publish-dry-run`).
 - **Guardrails** (see `bump-version.ps1`): branch must be `main` (unless `-AllowBranch`), working tree must be clean
-  (unless `-AllowDirty`), requested version must match `YYYY.MAJOR.MINOR.PATCH`, and the requested version must differ
-  from the current one.
+  (unless `-AllowDirty`), requested version must match the PEP 440 `<robotpy/wpilib version>[.postN]` scheme, and
+  the requested version must differ from the current one.
 - **After the bump: pause for changelog review, then ask before pushing.** `bump-version.ps1` never pushes anything -
   the commit and tag only exist locally when it returns `0`. Once it succeeds:
     1. Show the programmer the new section of `CHANGELOG.md` (e.g. `open_file` on `CHANGELOG.md`, or quote the new
@@ -206,15 +208,18 @@ already matched the corrected behavior.
 
 ## Version Scheme
 
-Versions in `pyproject.toml`'s `[project].version` follow `YYYY.MAJOR.MINOR.PATCH`, e.g.
-`2026.0.0.4`:
+Versions in `pyproject.toml`'s `[project].version` follow PEP 440's `<robotpy/wpilib version>[.postN]`
+scheme, matching `pykit-6107`/`cpy6107`'s convention, e.g. `2027.1.0b1` or `2027.1.0b1.post1`:
 
-- `YYYY` - target competition season year (e.g. `2026`)
-- `MAJOR` - major version
-- `MINOR` - minor version
-- `PATCH` - patch version
+- base `YYYY.MAJOR.MINOR` - the target RobotPy/WPILib release this version is built against
+  (e.g. `2027.1.0`)
+- optional pre-release suffix - `aN`/`bN`/`rcN` (alpha/beta/release-candidate), mirroring the
+  RobotPy/WPILib pre-release it targets (e.g. `b1` for beta-1)
+- optional `.postN` suffix - an incrementing lib_6107-specific revision against that same
+  RobotPy/WPILib version (e.g. `.post1`)
 
-`Test-VersionFormat` in `common.ps1` enforces this shape (`^\d{4}\.\d+\.\d+\.\d+$`).
+`Test-VersionFormat` in `common.ps1` enforces this shape
+(`^\d{4}\.\d+\.\d+((a|b|rc)\d+)?(\.post\d+)?$`).
 
 ## Please Do
 

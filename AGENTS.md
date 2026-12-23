@@ -12,7 +12,7 @@ main robot code bloat while keeping the periodic loop under 20 mS.
 | Item            | Value                                                                                             |
 |-----------------|---------------------------------------------------------------------------------------------------|
 | Package / src   | `lib_6107` / `src/lib_6107/`                                                                      |
-| Version         | `2027.0.0.2` (first number is the FRC season; `pyproject.toml` is authoritative)                   |
+| Version         | `2027.1.0b1` (first number is the FRC season; `pyproject.toml` is authoritative)                   |
 | Python          | 3.15+ (`.python-version`)                                                                         |
 | Framework       | RobotPy **2027.1.0b1** (beta-1; `[tool.uv] prerelease = "allow"`), commands-v2 (`commands2`)       |
 | Vendors         | CTRE `phoenix6>=26.70.0a2`, `limelightlib-python`; `robotpy-rev`/`robotpy-navx`/`photonlibpy` are optional (no beta-1 release yet) |
