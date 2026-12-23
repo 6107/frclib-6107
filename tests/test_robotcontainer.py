@@ -126,7 +126,7 @@ class TestRobotContainerAlliance:
         callback = MagicMock()
         container.register_alliance_change_callback(callback)
 
-        with patch("lib_6107.robotcontainer.DriverStationBackend") as mock_ds:
+        with patch("lib_6107.robotcontainer.MatchState") as mock_ds:
             mock_ds.get_alliance.return_value = Alliance.RED
             mock_ds.get_location.return_value = 2
             container.check_alliance()
@@ -142,7 +142,7 @@ class TestRobotContainerAlliance:
         callback = MagicMock()
         container.register_alliance_change_callback(callback)
 
-        with patch("lib_6107.robotcontainer.DriverStationBackend") as mock_ds:
+        with patch("lib_6107.robotcontainer.MatchState") as mock_ds:
             mock_ds.get_alliance.return_value = Alliance.BLUE
             mock_ds.get_location.return_value = 1
             container.check_alliance()
@@ -156,7 +156,7 @@ class TestRobotContainerAlliance:
         callback = MagicMock()
         container.register_alliance_change_callback(callback)
 
-        with patch("lib_6107.robotcontainer.DriverStationBackend") as mock_ds:
+        with patch("lib_6107.robotcontainer.MatchState") as mock_ds:
             mock_ds.get_alliance.return_value = Alliance.BLUE
             mock_ds.get_location.return_value = 99
             container.check_alliance()
@@ -168,7 +168,7 @@ class TestRobotContainerAlliance:
         callback = MagicMock()
         container.register_alliance_change_callback(callback)
 
-        with patch("lib_6107.robotcontainer.DriverStationBackend") as mock_ds:
+        with patch("lib_6107.robotcontainer.MatchState") as mock_ds:
             mock_ds.get_alliance.return_value = Alliance.RED
             mock_ds.get_location.return_value = 3
             container.check_alliance()

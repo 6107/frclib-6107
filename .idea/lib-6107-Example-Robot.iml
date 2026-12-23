@@ -7,6 +7,7 @@
       <sourceFolder url="file://$MODULE_DIR$/example/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/example/.venv" />
     </content>
+    <orderEntry type="jdk" jdkName="D:\Source\repos\github\lib_6107\example\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

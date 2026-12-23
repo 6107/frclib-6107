@@ -31,7 +31,7 @@ from pathplannerlib.logging import PathPlannerLogging
 from pathplannerlib.util import DriveFeedforwards
 from pykit.logger import Logger
 from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
-from wpilib import Alliance, DriverStationBackend, get_deploy_directory
+from wpilib import Alliance, MatchState, get_deploy_directory
 from wpimath import ChassisVelocities, Pose2d
 
 from lib_6107.commands.drivetrain.aimtodirection import AimToDirection
@@ -94,7 +94,7 @@ class PathPlanner:
                 robot_config: RobotConfig = config
 
                 def should_flip_path() -> bool:
-                    return (DriverStationBackend.get_alliance() or Alliance.RED) == Alliance.BLUE
+                    return (MatchState.get_alliance() or Alliance.RED) == Alliance.BLUE
 
                 subsystem: Subsystem = self._drivetrain
 

@@ -35,11 +35,13 @@ function Get-ProjectVersion {
 function Test-VersionFormat {
     <#
     .SYNOPSIS
-        Validates the "YYYY.MAJOR.MINOR.PATCH" version scheme used by this project
-        (e.g. 2026.0.0.4): a 4-digit season/target year followed by three numeric parts.
+        Validates the PEP 440 "<robotpy/wpilib version>[.postN]" version scheme shared with
+        pykit-6107/cpy6107 (e.g. 2027.1.0b1, 2027.1.0b1.post1): a 4-digit season/target year,
+        two more numeric parts, an optional alpha/beta/rc pre-release segment, and an optional
+        .postN suffix.
     #>
     param([Parameter(Mandatory)][string]$Version)
-    return [bool]($Version -match '^\d{4}\.\d+\.\d+\.\d+$')
+    return [bool]($Version -match '^\d{4}\.\d+\.\d+((a|b|rc)\d+)?(\.post\d+)?$')
 }
 
 function Get-CurrentBranch {

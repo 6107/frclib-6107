@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from wpimath import Pose2d, Pose3d, Rotation2d
 
-from lib_6107.pykit.logtable import LogTable
+from pykit.logtable import LogTable
 from lib_6107.subsystems.drivetrain.ctre_drivesubsystem import CtreDriveSubsystem
 from lib_6107.subsystems.pykit.drive_state_io import DriveStateIO
 

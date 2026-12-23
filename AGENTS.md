@@ -12,14 +12,14 @@ main robot code bloat while keeping the periodic loop under 20 mS.
 | Item            | Value                                                                                             |
 |-----------------|---------------------------------------------------------------------------------------------------|
 | Package / src   | `lib_6107` / `src/lib_6107/`                                                                      |
-| Version         | `2027.0.0.1` (first number is the FRC season; `pyproject.toml` is authoritative)                  |
-| Python          | 3.14+ (`.python-version`)                                                                         |
-| Framework       | RobotPy **2027.0.0a8** (alpha; `[tool.uv] prerelease = "allow"`), commands-v2 (`commands2`)       |
-| Vendors         | CTRE `phoenix6>=26.70.0a2`, `robotpy-rev`, `robotpy-navx`, `photonlibpy`, `limelightlib-python`   |
+| Version         | `2027.1.0b1.post1` (first number is the FRC season; `pyproject.toml` is authoritative)                   |
+| Python          | 3.15+ (`.python-version`)                                                                         |
+| Framework       | RobotPy **2027.1.0b1** (beta-1; `[tool.uv] prerelease = "allow"`), commands-v2 (`commands2`)       |
+| Vendors         | CTRE `phoenix6>=26.70.0a2`, `limelightlib-python`; `robotpy-rev`/`robotpy-navx`/`photonlibpy` are optional (no beta-1 release yet) |
 | Port status     | Branch `2027-systemcore-port`; see [`docs/2027_port_status.md`](docs/2027_port_status.md)         |
 
 > The 2027 port is a **clean-break rename to snake_case** with no camelCase aliases. All code, snippets and new
-> tests must use the 2027 names (`record_output`, `robot_periodic`, `disabled_init`, ...). `pyfrc` is gone.
+> tests must use the 2027 names (`record_output`, `robot_periodic`, `disabled_start`, ...). `pyfrc` is gone.
 
 ### Core Architecture
 
@@ -103,7 +103,7 @@ frclib-6107/
   `/`) plus NT4. Vendor logging (Phoenix6 `SignalLogger`, REV `StatusLogger`) is disabled; pykit only. Python logging
   is set to ERROR.
 - **SIMULATION** – WPILib desktop sim (**pyfrc is removed**; sim/testing is part of WPILib in 2027). Logs to a local
-  `.wpilog` file + NT4. `Robot.simulation_init()` creates `PhysicsEngine`; `Robot.simulation_periodic()` calls its
+  `.wpilog` file + NT4. `Robot.simulation_start()` creates `PhysicsEngine`; `Robot.simulation_periodic()` calls its
   `update_sim()`.
 - **REPLAY** – Set `LOG_PATH` to a `.wpilog` file; output is written to `<name>_sim.wpilog`. WPILib timing is disabled
   (`self.UseTiming = False`) for max-speed analysis.
@@ -121,7 +121,8 @@ All telemetry goes through `Logger.record_output(key, value)`. Never use `SmartD
 - Replay: `Logger.set_replay_source(WPILOGReader(log_path))` feeds historical data back to user code
 
 Operator-editable values and field visualization use WPILib 2027's `tunables` package (e.g.
-`tunables.publish("Field", self.field2d)`); output-only data may use `telemetry`. Both are alpha-8 APIs – see
+`tunables.publish("Field", self.field2d)`); output-only data may use `telemetry`. Both were alpha-8 APIs and are
+unchanged in beta-1 – see
 [`docs/2027-telemetry-and-tunables-tutorial.md`](docs/2027-telemetry-and-tunables-tutorial.md), especially the
 thread-safety section (`tunables` is main-thread only). The pykit `Logged*` input wrappers (`LoggedDashboardChooser`,
 `LoggedNetwork*`, `LoggedNetworkButton`) are tunables-backed and operator-facing values appear in Elastic; do not
@@ -146,7 +147,7 @@ Constants dataclasses use `@dataclass(slots=True)`. Never modify library default
 
 All subsystems extend `SubsystemBase(container, name, long_name)` and may implement:
 
-- **`stop()`** – Called on `disabled_init()` and `teleop_exit()`; zero out mechanism power.
+- **`stop()`** – Called on `disabled_start()` and `teleop_end()`; zero out mechanism power.
 - **`fault_detection(state, clear=True, notify=True)`** – Called at mode transitions (`"Disabled-Init"`,
   `"Autonomous-Exit"`, `"Teleop-Exit"`, `"End-Competition"`, ...).
 - **`record_metadata()`** – Log firmware versions, mechanism type, startup faults.
@@ -199,7 +200,7 @@ current `FieldLayout` (size + AprilTags) and notifies vision code via `register_
 
 ### 8. Utility mode replaces Test mode
 
-2027 removes Test mode. Use `utility_init()` / `utility_periodic()` / `utility_exit()`; `Robot.utility_init()`
+2027 removes Test mode. Use `utility_start()` / `utility_periodic()` / `utility_end()`; `Robot.utility_start()`
 cancels all scheduled commands.
 
 ## Developer Workflows
@@ -331,10 +332,15 @@ installed `phoenix6` package. Use `try_until_ok()` / `handle_faults()` from `lib
   background `WPILOGWriter` (`docs/WPILOG-Background-Writer.md`).
 - **LogTracer overhead:** Minimal; designed for profiling without breaking timing.
 - **Known 2027 blockers** (details in `docs/2027_port_status.md`):
-  - `robotpy-pathplannerlib` has no 2027 release → pathfinding init in `Robot.robot_init()` is skipped
-    (`LocalADStar` disabled); `commands/pathplanner.py` and its tests are not usable.
-  - `photonlibpy` fails to import against the alpha-8 wheels (`photonvision*.py` cannot be imported).
-  - `robotpy-navx` only has a 2027 alpha (`navx.Navx`; no calibration state, no sim device).
+  - `pathplannerlib` has no beta-1-compatible release and the fork's `NamedCommands` API is still
+    camelCase (`registerCommand`, not `register_command`) → pathfinding init in `Robot.robot_init()`
+    is skipped (`LocalADStar` disabled); `commands/pathplanner.py` and the `pathplanner_register()`
+    tests are not usable. No published cp315 wheel yet either; a local editable source
+    (`../pathplanner/pathplannerlib-python`) is used for development. A cp315 wheel is expected soon.
+  - `photonlibpy` fails to import: it still pins the alpha-8 wheels (`photonvision*.py` cannot be imported).
+  - `robotpy-navx` and `robotpy-rev` have no beta-1-compatible release yet; both are optional/lazy
+    imports in `lib_6107` (see `pyproject.toml`'s `NOTE:` comment) and skipped in tests via
+    `pytest.importorskip(...)` when absent.
   - Limelight-style helpers (`getA`, `getHB`) and `drivetrain.getTurnRate` used by older vision commands are unported.
   - CTRE drivetrain/RPM code imports cleanly but is untested on hardware.
 

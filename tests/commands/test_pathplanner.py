@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from lib_6107.commands.pathplanner import PathPlanner
-from lib_6107.pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
+from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
 
 
 @pytest.mark.skip(reason="Feature is currently under development")

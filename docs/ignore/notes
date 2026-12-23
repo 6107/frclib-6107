@@ -1,0 +1,80 @@
+mklink /D  \Source\repos\github\2026-Rebuilt\.venv\Lib\site-packages\lib_6107\  \Source\repos\github\frclib-6107\src\lib_6107\
+
+
+
+Alternatives to __slots__ (Memory/Performance Optimization)
+If you want the memory efficiency and performance gains of __slots__ without manual declaration:
+
+@dataclass(slots=True): Available in Python 3.10+, this automatically adds __slots__ to your class,
+providing the benefits of fixed-size arrays while keeping code readable and maintainable.
+
+collections.namedtuple: A memory-efficient alternative for immutable data structures. Like slotted classes,
+they store data in a compact sequence rather than a dynamic dictionary.
+
+typing.NamedTuple: Offers a more modern, type-hinted way to define the same efficient structures as namedtuple.
+
+Struct-based approaches: For extreme performance in C-extensions, using versioned structs is a common
+alternative to a unified slot system.
+
+
+
+
+
+
+
+
+@dataclasses.dataclass: Automatically generates common special methods like __init__, __repr__, and __eq__
+based on typed class variables, drastically reducing boilerplate for data-centric classes.
+
+@functools.total_ordering: Given a class that defines __eq__ and one other rich comparison method
+(e.g., __lt__), this decorator automatically fills in the remaining comparison methods.
+
+
+@abc.abstractmethod: Used within classes inheriting from ABC to declare methods that must be implemented by any concrete subclass.
+
+from functools import singledispatch
+
+# Decorator
+@singledispatch
+def display_info(arg):
+    print(f"Generic: {arg}")
+
+# Registering specialized implementations for different types
+@display_info.register(int)
+def display_int(arg):
+    print(f"Received an integer: {arg}")
+
+@display_info.register(float)
+def display_float(arg):
+    print(f"Received a float: {arg}")
+
+@display_info.register(str)
+def display_str(arg):
+    print(f"Received a string: {arg}")
+
+@display_info.register(list)
+def display_sequence(arg):
+    print(f"Received a sequence: {arg}")
+
+# Using the generic function with different types
+display_info(39)
+display_info(3.19)
+display_info("Hello World!")
+display_info([2, 4, 6])
+
+
+
+
+
+ from functools import partial
+
+# Original function
+def power(base, exponent):
+    return base ** exponent
+
+# Creating a partial function with the exponent fixed to 2
+square = partial(power, exponent=2)
+
+# Using the partial function
+result = square(3)
+print("Output:",result)

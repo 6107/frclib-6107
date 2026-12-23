@@ -295,7 +295,7 @@ def test_update_sim_branches(container):
     sim = MagicMock()
     sim.get_motor_current.return_value = 12.5
     sub._sim_motor = sim
-    with patch("lib_6107.subsystems.rpm.rpm_subsystem.RoboRioSim") as rio:
+    with patch("lib_6107.subsystems.rpm.rpm_subsystem.SystemcoreSim") as rio:
         rio.get_vin_voltage.return_value = 12.0
         assert sub.update_sim(0, 0.02) == 12.5
         sim.iterate.assert_called_once()

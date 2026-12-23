@@ -324,9 +324,9 @@ class GameField:
 
 
 def _driver_station_alliance() -> Alliance | None:
-    from wpilib import DriverStationBackend  # Lazy so tests can substitute a provider without a DS
+    from wpilib import MatchState  # Lazy so tests can substitute a provider without a DS
 
-    return DriverStationBackend.get_alliance()
+    return MatchState.get_alliance()
 
 
 def _is_simulation() -> bool:

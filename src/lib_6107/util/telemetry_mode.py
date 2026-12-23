@@ -11,7 +11,13 @@ from __future__ import annotations
 import logging
 
 from phoenix6 import SignalLogger
-from rev import StatusLogger
+
+try:
+    from rev import StatusLogger
+
+except ImportError:
+    # 'robotpy-rev' is an optional extra (no 2027.1 beta yet); only the CTRE logger is managed then.
+    StatusLogger = None
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +32,8 @@ def disable_vendor_auto_logging() -> None:
     """Default state: no vendor-owned logging threads."""
     global _diagnostic_enabled
     SignalLogger.enable_auto_logging(False)
-    StatusLogger.disable_auto_logging()
+    if StatusLogger is not None:
+        StatusLogger.disable_auto_logging()
     _diagnostic_enabled = False
 
 
@@ -37,7 +44,8 @@ def enable_diagnostic_logging() -> None:
         return
     SignalLogger.enable_auto_logging(True)
     SignalLogger.start()
-    StatusLogger.start()
+    if StatusLogger is not None:
+        StatusLogger.start()
     _diagnostic_enabled = True
     logger.info("Vendor diagnostic logging enabled")
 
@@ -48,7 +56,8 @@ def disable_diagnostic_logging() -> None:
     if not _diagnostic_enabled:
         return
     SignalLogger.stop()
-    StatusLogger.stop()
+    if StatusLogger is not None:
+        StatusLogger.stop()
     SignalLogger.enable_auto_logging(False)
     _diagnostic_enabled = False
     logger.info("Vendor diagnostic logging disabled")

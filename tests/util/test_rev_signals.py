@@ -1,8 +1,14 @@
 """Unit tests for the REV signal helpers, using real REVLib 2027 Signal objects."""
 
-from rev import REVLibError, Signal_double, SparkFlexConfig, SparkMaxConfig
+import pytest
 
-from lib_6107.util.rev.signals import apply_signal_periods, read_signal, signal_error
+# 'robotpy-rev' has no 2027.1 beta yet (see pyproject.toml NOTE); skip this REV-only module
+# cleanly instead of failing collection when it isn't installed.
+pytest.importorskip("rev")
+
+from rev import REVLibError, Signal_double, SparkFlexConfig, SparkMaxConfig  # noqa: E402
+
+from lib_6107.util.rev.signals import apply_signal_periods, read_signal, signal_error  # noqa: E402
 
 
 def test_read_signal_valid():

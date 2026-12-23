@@ -5,10 +5,12 @@ This project adheres to [Semantic Versioning](https://semver.org) and formats lo
 
 <!-- cz-countdown-start -->
 
-## v2027.0.0.2 [not released yet]
+## v2027.1.0b1.post1 [not released yet]
  - More work on 2027 coordinate support
  - Pykit refactoring to move toward a faster pipeline
  - PathPlanner preliminary work for 2026
+ - Pinned to WPILib/RobotPy **2027.1.0b1** (beta-1), `cpy6107>=2027.1.0b1.post3`,
+   `pykit-6107>=2027.1.0b1.post1`; Python requirement bumped to `>=3.15`
 
 ## v2027.0.0.1
 

@@ -5,22 +5,73 @@ devices and subsystems. The framework is designed to be flexible and extensible,
 easily add new telemetry sources and sinks. This documents addresses metrics available for most devices
 and subsystems.
 
-Not all possible metrics will be listed here, but the most common ones will be.
+Not all possible metrics will be implemented for every device or subsystem. The framework is designed to be flexible
+and extensible, allowing developers to easily add new telemetry sources and sinks. This document addresses metrics
+available for most devices and subsystems.
 
-# RoboRio / WPILib Telemetry
+For each section/subsystem, a table of the known metrics are listed is with the **Path**, **Type**, **Period**,
+and Description". Metrics that are not yet implemented have a description with either *--future--* or *-- n/a --*
+to indicate if there are any future plans to support the metric.
 
- - comments from the roboRIO web interface.  RobotController.getComments()
- - Serial number from the roboRIO web interface.  RobotController.getSerialNumber()
+Period is the number of Robot loop cycles between each telemetry update. A period of 1 means that the
+metric is updated every loop cycle (typically 20 mS). A period of 0 means that the metric is updated
+at startup only.
+
+So a period of 200 with a 20 mS period would be 4 seconds. A value of 200 will typically actually use
+a value that is a prime number such as 199. Using primes for different metrics limits the chances that
+a large number of metrics that are not updated each cycle are not all updated at once.
+
+## Revisions
+
+| Revision       | Description|
+|:-----:|:---|
+|2027.0.0.1| Initial first alpha release of 2027 code. Based on 2027.0.0.0-alpha-8 of WPILib |
+|2027.1.0b1| Beta-1 release. `RobotController` dropped `get_comments`/`get_rsl_state`/`get_voltage_3v3`; `LoggedSystemStats` (pykit-6107) dropped `Comments`/`RSLState`/`3v3CurrentVolts` and added `CPU/Utilization`, `RAMAvailable`, `StorageAvailable`, `BrownoutCount` |
+
+# SystemCore Telemetry
+
+All paths should be prefixed with `SystemCore/` to indicate that the metric is from the SystemCore subsystem.
+The authoritative field list lives in `pykit-6107`'s `pykit/inputs/loggablesystemstats.py`.
+
+| Path       | Type | Period | Description |
+|:--- | :----: | :----: | :------- |
+| `SerialNumber` | `str` | 0 | SystemCore serial number |
+| `TeamNumber` | `int` | 0 | Team number |
+| `Versions/pykit` | `str` | 0 | `pykit-6107` version |
+| `Versions/WPILib` | `str` | 0 | WPILib version |
+| | |  | |
+| `SystemActive` | `bool` |199| Whether the system is active |
+| `BatteryVoltage` | `float` |199| Battery voltage |
+| `BrownedOut` | `bool` |199| Brownout status |
+| `BrownoutCount` | `int` |199| Number of brownouts since boot |
+| `CommsDisabledCount` | `int` |199| Number of times comms have been disabled |
+| `EpochTimeValid` | `bool` |199| Whether epoch time is valid (renamed from `SystemTimeValid`; gates when `WPILOGWriter` finalizes the wall-clock filename) |
+| `CPU/Temperature` | `float` |199| CPU temperature (°C) |
+| `CPU/Utilization` | `float` |199| CPU utilization (%) |
+| `RAMAvailable` | `float` |199| Available RAM |
+| `StorageAvailable` | `float` |199| Available storage |
+| `3v3Enabled` | `bool` |199| 3.3V rail is enabled |
+| `3v3Current` | `float` |199| 3.3V rail current (A) |
+| `3v3FaultCount` | `int` |199| 3.3V rail fault count|
+| | |  | |
+| `NTClients/*` | — |499| Per-client NetworkTables connection info |
+
+The number of method calls to extract the SystemCore metrics is significant. In the **akit** framework, the
+SystemCore metrics are collected in by a C++ thread tha provides the metrics via a shared memory interface. Such
+an approach is not available in the **pykit** framework, so the metrics are collected in Python code at this time.
+In this version of pykit, these metrics are located in the pykit/inputs/loggablesystemstats.py file.
+
 
 ## Power Distribution & Rail Status
- - Battery voltage (`RobotController.getBatteryVoltage()`)
- - Brownout voltage (`RobotController.getBrownoutVoltage()`)
- - Brownout status (`RobotController.isBrownedOut()`)
- - Input Current/Voltage (`PowerDistribution.getInputCurrent()`, `PowerDistribution.getInputVoltage()`)
- - Rail Voltage Diagnostics (3.3V, 5V, 6V) ('RobotController.getVoltage3V3()', 'RobotController.getVoltage5V()', 'RobotController.getVoltage6V()')
- - Rail Current Diagnostics (3.3V, 5V, 6V) ('RobotController.getCurrent3V3()', 'RobotController.getCurrent5V()', 'RobotController.getCurrent6V()')
- - Rail Faults (3.3V, 5V, 6V) ('RobotController.getFaultCount3V3()', 'RobotController.getFaultCount5V()', 'RobotController.getFaultCount6V()')
- - Rail State (3.3V, 5V, 6V) ('RobotController.getEnabled3V3()', 'RobotController.getEnabled5V()', 'RobotController.getEnabled6V()')
+ - Battery voltage (`RobotController.get_battery_voltage()`)
+ - Brownout status (`RobotController.is_browned_out()`) / count (`RobotController.get_brownout_count()`)
+ - Input Current/Voltage (`PowerDistribution.get_input_current()`, `PowerDistribution.get_input_voltage()`)
+ - 3.3V rail current/fault/enabled (`RobotController.get_current_3v3()`, `get_fault_count_3v3()`, `get_enabled_3v3()`)
+
+Note: beta-1 `RobotController` dropped `get_comments()`, `get_rsl_state()`, and the 5V/6V rail and
+voltage-diagnostic getters (`get_voltage_3v3()`, `get_voltage_5v()`, `get_voltage_6v()`,
+`get_current_5v()`, `get_current_6v()`, `get_fault_count_5v()`, `get_fault_count_6v()`,
+`get_enabled_5v()`, `get_enabled_6v()`); only the 3.3V rail remains on SystemCore.
 
 ## Onboard Accelerometer
  - Acceleration (`BuiltInAccelerometer.getX()`, `BuiltInAccelerometer.getY()`, `BuiltInAccelerometer.getZ()`)

@@ -206,7 +206,7 @@ def test_update_sim_branches(sub):
 
     # enabled with sim motor
     sub._robot.is_enabled.return_value = True
-    with patch(f"{MOD}.RoboRioSim") as rio:
+    with patch(f"{MOD}.SystemcoreSim") as rio:
         rio.get_vin_voltage.return_value = 12.5
         assert sub.update_sim(0, 0.02) == 7.0
     args = sim.iterate.call_args.args

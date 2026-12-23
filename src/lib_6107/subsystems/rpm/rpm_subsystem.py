@@ -74,16 +74,7 @@ from commands2.sysid import SysIdRoutine
 from phoenix6.hardware import TalonFX
 from pykit.logger import Logger
 from pykit.logtracer import LogTracer
-from rev import (
-    SparkBaseConfig,
-    SparkClosedLoopController,
-    SparkFlex,
-    SparkFlexSim,
-    SparkMax,
-    SparkMaxSim,
-    SparkRelativeEncoder,
-)
-from wpilib.simulation import RoboRioSim
+from wpilib.simulation import SystemcoreSim
 from wpilib.sysid import SysIdRoutineLog
 from wpimath import DCMotor
 from wpimath.units import (
@@ -97,6 +88,29 @@ from wpimath.units import (
 
 from lib_6107.subsystems.pykit.rpm_mechanism_io import RpmMechanismIO
 from lib_6107.subsystems.subsystem import SubsystemBase
+
+try:
+    from rev import (
+        SparkBaseConfig,
+        SparkClosedLoopController,
+        SparkFlex,
+        SparkFlexSim,
+        SparkMax,
+        SparkMaxSim,
+        SparkRelativeEncoder,
+    )
+
+except ImportError:
+    # 'robotpy-rev' is an optional extra (no 2027.1 beta yet). Keep this module importable for
+    # CTRE-only robots; the placeholders stand in for the REV types so the aliases below still build.
+    class _MissingRev:
+        """Placeholder for a REV class when 'robotpy-rev' is not installed."""
+
+    SparkBaseConfig = SparkClosedLoopController = SparkRelativeEncoder = _MissingRev
+    SparkFlex = type("SparkFlex", (_MissingRev,), {})
+    SparkMax = type("SparkMax", (_MissingRev,), {})
+    SparkFlexSim = type("SparkFlexSim", (_MissingRev,), {})
+    SparkMaxSim = type("SparkMaxSim", (_MissingRev,), {})
 
 if TYPE_CHECKING:
     from lib_6107.robotcontainer import RobotContainer
@@ -738,7 +752,7 @@ class RpmSubsystem(SubsystemBase, RpmMechanismIO):
         """
         if self._robot.is_enabled() and self._sim_motor is not None:
             # Get battery voltage for motor simulation
-            voltage = RoboRioSim.get_vin_voltage()
+            voltage = SystemcoreSim.get_vin_voltage()
 
             # Update simulated motor based on current control command
             self._sim_motor.iterate(self.velocity_in_rpm, voltage, tm_diff)

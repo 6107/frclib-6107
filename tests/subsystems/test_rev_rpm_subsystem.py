@@ -3,12 +3,17 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-from rev import REVLibError, Signal_double
-from wpilib import CANPort
-from wpimath import DCMotor
 
-from lib_6107.subsystems.rpm.rev_rpm_subsystem import RevRpmConfig, RevRpmSubsystem
-from lib_6107.subsystems.rpm.rpm_subsystem import ControllerType
+# 'robotpy-rev' has no 2027.1 beta yet (see pyproject.toml NOTE); skip this REV-only module
+# cleanly instead of failing collection when it isn't installed.
+pytest.importorskip("rev")
+
+from rev import REVLibError, Signal_double  # noqa: E402
+from wpilib import CANPort  # noqa: E402
+from wpimath import DCMotor  # noqa: E402
+
+from lib_6107.subsystems.rpm.rev_rpm_subsystem import RevRpmConfig, RevRpmSubsystem  # noqa: E402
+from lib_6107.subsystems.rpm.rpm_subsystem import ControllerType  # noqa: E402
 
 
 class _Config(RevRpmConfig):

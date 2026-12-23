@@ -267,25 +267,25 @@ class TestRobotPeriodic:
     def test_robot_periodic_does_not_run_command_scheduler(self, robot):
         # The scheduler runs in the base class's own slot (LoggedRobot.set_scheduler)
         robot._container = MagicMock()
-        with patch.object(robot._scheduler, "run") as run:
+        with patch.object(robot._command_scheduler, "run") as run:
             robot.robot_periodic()
         run.assert_not_called()
 
     def test_scheduler_slot_runs_scheduler_inside_its_own_trace(self, robot):
-        with patch.object(robot._scheduler, "run") as run, patch("lib_6107.pykit.loggedrobot.LogTracer") as tracer:
+        with patch.object(robot._command_scheduler, "run") as run, patch("pykit.loggedrobot.LogTracer") as tracer:
             robot._run_command_scheduler()
         run.assert_called_once()
         tracer.reset_outer.assert_called_once_with("CommandScheduler")
         tracer.record_total.assert_called_once()
 
     def test_before_user_loop_clears_leaked_trace_blocks(self, robot):
-        with patch("lib_6107.pykit.loggedrobot.LogTracer") as tracer, patch("lib_6107.pykit.loggedrobot.Logger"):
+        with patch("pykit.loggedrobot.LogTracer") as tracer, patch("pykit.loggedrobot.Logger"):
             robot.before_user_loop()
         tracer.clear.assert_called_once()
     def test_scheduler_slot_closes_trace_when_scheduler_raises(self, robot):
         with (
-            patch.object(robot._scheduler, "run", side_effect=RuntimeError("boom")),
-            patch("lib_6107.pykit.loggedrobot.LogTracer") as tracer,
+            patch.object(robot._command_scheduler, "run", side_effect=RuntimeError("boom")),
+            patch("pykit.loggedrobot.LogTracer") as tracer,
             pytest.raises(RuntimeError),
         ):
             robot._run_command_scheduler()
@@ -325,7 +325,7 @@ class TestRobotPeriodic:
         assert robot._budget_overruns == 0
 
 class TestRobotDisabledMode:
-    """Tests for disabled_init/disabled_periodic/disabled_exit."""
+    """Tests for disabled_start/disabled_periodic/disabled_end."""
 
     def test_disabled_init_stops_subsystems_with_stop_hook(self, robot):
         stoppable = make_fake_subsystem(stop=MagicMock())
@@ -333,27 +333,27 @@ class TestRobotDisabledMode:
         robot._container = MagicMock()
         robot._container.subsystems = (stoppable, not_stoppable)
 
-        robot.disabled_init()
+        robot.disabled_start()
 
         stoppable.stop.assert_called_once()
 
     def test_disabled_init_calls_disable_pid_subsystems(self, robot):
         robot._container = MagicMock()
         robot._container.subsystems = ()
-        robot.disabled_init()
+        robot.disabled_start()
         robot._container.disable_pid_subsystems.assert_called_once()
 
     def test_disabled_init_starts_disabled_timer(self, robot):
         robot._container = MagicMock()
         robot._container.subsystems = ()
-        robot.disabled_init()
+        robot.disabled_start()
         assert robot.disabledTimer.is_running()
 
     def test_disabled_init_runs_fault_detection_disabled_init(self, robot):
         sub = make_fake_subsystem(fault_detection=MagicMock())
         robot._container = MagicMock()
         robot._container.subsystems = (sub,)
-        robot.disabled_init()
+        robot.disabled_start()
         sub.fault_detection.assert_called_once_with("Disabled-Init", clear=True, notify=True)
 
     def test_disabled_periodic_calls_container_disable_periodic(self, robot):
@@ -402,7 +402,7 @@ class TestRobotDisabledMode:
         robot._container = MagicMock()
         robot._container.subsystems = ()
         robot.disabledTimer = MagicMock()
-        robot.disabled_exit()
+        robot.disabled_end()
         robot.disabledTimer.stop.assert_called_once()
         robot.disabledTimer.reset.assert_called_once()
 
@@ -411,43 +411,43 @@ class TestRobotDisabledMode:
         robot._container = MagicMock()
         robot._container.subsystems = (sub,)
         robot.disabledTimer = MagicMock()
-        robot.disabled_exit()
+        robot.disabled_end()
         sub.fault_detection.assert_called_once_with("Disabled-Exit", clear=True, notify=True)
 
 
 class TestRobotAutonomousMode:
-    """Tests for autonomous_init/autonomous_exit."""
+    """Tests for autonomous_start/autonomous_end."""
 
     def test_autonomous_init_sets_start_time(self, robot):
         robot._container = MagicMock()
         robot._container.get_autonomous_command.return_value = None
-        robot.autonomous_init()
+        robot.autonomous_start()
         robot._container.set_start_time.assert_called_once()
 
     def test_autonomous_init_locks_motor_brake(self, robot):
         robot._container = MagicMock()
         robot._container.get_autonomous_command.return_value = None
-        robot.autonomous_init()
+        robot.autonomous_start()
         robot._container.robot_drive.set_motor_brake.assert_called_once_with(True)
 
     def test_autonomous_init_schedules_autonomous_command_when_present(self, robot):
         auto_command = MagicMock()
         robot._container = MagicMock()
         robot._container.get_autonomous_command.return_value = auto_command
-        robot.autonomous_init()
+        robot.autonomous_start()
         auto_command.schedule.assert_called_once()
 
     def test_autonomous_init_does_not_schedule_when_command_is_none(self, robot):
         robot._container = MagicMock()
         robot._container.get_autonomous_command.return_value = None
-        robot.autonomous_init()
+        robot.autonomous_start()
         assert robot._autonomous_command is None
 
     def test_autonomous_init_marks_match_started_when_not_already(self, robot):
         robot._container = MagicMock()
         robot._container.get_autonomous_command.return_value = None
         robot.match_started = False
-        robot.autonomous_init()
+        robot.autonomous_start()
         assert robot.match_started is True
         robot._container.check_alliance.assert_called_once()
 
@@ -455,7 +455,7 @@ class TestRobotAutonomousMode:
         robot._container = MagicMock()
         robot._container.get_autonomous_command.return_value = None
         robot.match_started = True
-        robot.autonomous_init()
+        robot.autonomous_start()
         robot._container.check_alliance.assert_not_called()
 
     def test_autonomous_exit_cancels_autonomous_command(self, robot):
@@ -463,52 +463,52 @@ class TestRobotAutonomousMode:
         robot._autonomous_command = auto_command
         robot._container = MagicMock()
         robot._container.subsystems = ()
-        robot.autonomous_exit()
+        robot.autonomous_end()
         auto_command.cancel.assert_called_once()
 
     def test_autonomous_exit_skips_cancel_when_no_command(self, robot):
         robot._autonomous_command = None
         robot._container = MagicMock()
         robot._container.subsystems = ()
-        robot.autonomous_exit()  # should not raise
+        robot.autonomous_end()  # should not raise
 
     def test_autonomous_exit_runs_fault_detection(self, robot):
         sub = make_fake_subsystem(fault_detection=MagicMock())
         robot._autonomous_command = None
         robot._container = MagicMock()
         robot._container.subsystems = (sub,)
-        robot.autonomous_exit()
+        robot.autonomous_end()
         sub.fault_detection.assert_called_once_with("Autonomous-Exit", clear=True, notify=True)
 
 
 class TestRobotTeleopMode:
-    """Tests for teleop_init/teleop_periodic/teleop_exit."""
+    """Tests for teleop_start/teleop_periodic/teleop_end."""
 
     def test_teleop_init_sets_start_time(self, robot):
         robot._container = MagicMock()
         robot._autonomous_command = None
-        robot.teleop_init()
+        robot.teleop_start()
         robot._container.set_start_time.assert_called_once()
 
     def test_teleop_init_cancels_autonomous_command_when_present(self, robot):
         auto_command = MagicMock()
         robot._container = MagicMock()
         robot._autonomous_command = auto_command
-        robot.teleop_init()
+        robot.teleop_start()
         auto_command.cancel.assert_called_once()
 
     def test_teleop_init_cancels_all_commands_when_no_autonomous_command(self, robot):
         robot._container = MagicMock()
         robot._autonomous_command = None
         with patch("lib_6107.robot.CommandScheduler") as mock_scheduler_cls:
-            robot.teleop_init()
+            robot.teleop_start()
         mock_scheduler_cls.get_instance.return_value.cancel_all.assert_called_once()
 
     def test_teleop_init_marks_match_started_when_not_already(self, robot):
         robot._container = MagicMock()
         robot._autonomous_command = None
         robot.match_started = False
-        robot.teleop_init()
+        robot.teleop_start()
         assert robot.match_started is True
         robot._container.check_alliance.assert_called_once()
 
@@ -516,36 +516,36 @@ class TestRobotTeleopMode:
         robot._container = MagicMock()
         robot._autonomous_command = None
         robot.match_started = True
-        robot.teleop_init()
+        robot.teleop_start()
         robot._container.check_alliance.assert_not_called()
 
     def test_teleop_exit_stops_subsystems(self, robot):
         stoppable = make_fake_subsystem(stop=MagicMock())
         robot._container = MagicMock()
         robot._container.subsystems = (stoppable,)
-        robot.teleop_exit()
+        robot.teleop_end()
         stoppable.stop.assert_called_once()
 
     def test_teleop_exit_sets_drivetrain_straight(self, robot):
         robot._container = MagicMock()
         robot._container.subsystems = ()
-        robot.teleop_exit()
+        robot.teleop_end()
         robot._container.robot_drive.set_straight.assert_called_once()
 
     def test_teleop_exit_runs_fault_detection(self, robot):
         sub = make_fake_subsystem(fault_detection=MagicMock())
         robot._container = MagicMock()
         robot._container.subsystems = (sub,)
-        robot.teleop_exit()
+        robot.teleop_end()
         sub.fault_detection.assert_called_once_with("Teleop-Exit", clear=True, notify=True)
 
 
 class TestRobotTestMode:
-    """Tests for utility_init()."""
+    """Tests for utility_start()."""
 
     def test_utility_init_cancels_all_commands(self, robot):
         with patch("lib_6107.robot.CommandScheduler") as mock_scheduler_cls:
-            robot.utility_init()
+            robot.utility_start()
         mock_scheduler_cls.get_instance.return_value.cancel_all.assert_called_once()
 
 
@@ -571,6 +571,6 @@ class TestRobotEndCompetition:
         robot._container = MagicMock()
         robot._container.subsystems = ()
         with patch("lib_6107.robot.send_notification"), \
-                patch("lib_6107.pykit.loggedrobot.LoggedRobot.end_competition") as mock_super:
+                patch("pykit.loggedrobot.LoggedRobot.end_competition") as mock_super:
             robot.end_competition()
         mock_super.assert_called_once()

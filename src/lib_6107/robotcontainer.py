@@ -66,7 +66,7 @@ from commands2 import Command, InstantCommand, PrintCommand, button
 from commands2.button import CommandXboxController
 from ntcore import NetworkTableInstance
 from pykit.networktables.loggeddashboardchooser import LoggedDashboardChooser
-from wpilib import Alliance, DriverStationBackend, Field2d, RobotBase, get_deploy_directory
+from wpilib import Alliance, Field2d, MatchState, RobotBase, get_deploy_directory
 from wpimath import Pose2d
 from wpimath.units import meters, meters_per_second, radians_per_second, rotations_to_radians, seconds
 
@@ -354,8 +354,8 @@ class RobotContainer:
         """
         if not self.robot.match_started:
             # Default to blue if FMS doesn't provide alliance
-            is_red = DriverStationBackend.get_alliance() == Alliance.RED
-            location = DriverStationBackend.get_location()
+            is_red = MatchState.get_alliance() == Alliance.RED
+            location = MatchState.get_location()
 
             # Validate location (1, 2, 3 are valid; None/others are ignored)
             if location not in (1, 2, 3):
@@ -388,7 +388,7 @@ class RobotContainer:
     def set_start_time(self) -> None:
         """Reset the match start time to current time.
 
-        Called in autonomous_init() and teleop_init() to establish match duration
+        Called in autonomous_start() and teleop_start() to establish match duration
         reference point. Used by elapsed_time() and get_elapsed_time() for
         relative timing within the match.
         """
@@ -504,7 +504,7 @@ class RobotContainer:
     def disable_pid_subsystems(self) -> None:
         """Disable PID controllers to prevent integral windup during disabled mode.
 
-        Called from Robot.disabled_init(). Engages motor brakes and zeros out
+        Called from Robot.disabled_start(). Engages motor brakes and zeros out
         all active PID controllers to prevent wind-up and unintended motion
         when robot re-enters enabled mode.
         """

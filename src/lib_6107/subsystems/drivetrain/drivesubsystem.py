@@ -45,7 +45,7 @@ from commands2.sysid import SysIdRoutine
 from phoenix6 import SignalLogger, swerve, units, utils
 from pykit.logger import Logger
 from pykit.logtracer import LogTracer
-from wpilib import Alliance, DriverStationBackend, Field2d, Notifier, RobotBase, RobotController
+from wpilib import Alliance, Field2d, MatchState, Notifier, RobotBase, RobotController, RobotState
 from wpilib.sysid import SysIdRoutineLog
 from wpimath import (
     ChassisVelocities,
@@ -584,8 +584,8 @@ class DriveSubsystem(SubsystemBase):
             # Otherwise, only check and apply the operator perspective if the DS is disabled.
             #
             # This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
-            if not self._has_applied_operator_perspective or DriverStationBackend.is_disabled():
-                alliance_color = DriverStationBackend.get_alliance()
+            if not self._has_applied_operator_perspective or RobotState.is_disabled():
+                alliance_color = MatchState.get_alliance()
 
                 if alliance_color is not None:
                     self.set_operator_forward_direction(
