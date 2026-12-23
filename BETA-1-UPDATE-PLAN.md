@@ -162,7 +162,7 @@ full `release-check` pipeline, and updating docs/changelog/version before mergin
 9. **Finalize version number** *(depends on: 8)* — **done 2026-12-23**
    - Adopted the PEP 440 `<robotpy/wpilib version>[.postN]` scheme shared with
      `pykit-6107`/`cpy6107`: `pyproject.toml`'s `[project].version` and `[tool.commitizen] version`,
-     and `src/lib_6107/__init__.py`'s `__version__`, are all set to `2027.1.0b1`.
+     and `src/lib_6107/__init__.py`'s `__version__`, are all set to `2027.1.0b1.post1`.
    - Updated the build-and-release skill's `Test-VersionFormat` (`common.ps1`) and its `SKILL.md`
      documentation (version-format guard, Commitizen guardrails, "Version Scheme" section) to
      validate/describe this new scheme instead of the previous `YYYY.MAJOR.MINOR.PATCH` shape.
