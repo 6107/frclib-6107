@@ -5,7 +5,7 @@ This project adheres to [Semantic Versioning](https://semver.org) and formats lo
 
 <!-- cz-countdown-start -->
 
-## v2027.1.0b1.post2 - 12/23/2025
+## v2027.1.0b1.post3 - 12/23/2025
  - Fix python version for tox / unit tests
 
 ## v2027.1.0b1.post2 - [not published]

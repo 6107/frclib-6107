@@ -97,17 +97,11 @@ uv run bandit -r src/lib_6107
 
 # Planned Releases and Improvements
 
-The first 'beta' release will be 2026.1.0.0 and will primarily be a move of the
+The first 'beta' release will be 2207.1.0b1.step<#> and will primarily be a move of the
 current [2026-Rebuilt](https://github.com/6107/2026-Rebuilt) project into an installable module. Following that
 _release_, the start of several improvements based on the prioritized list below. Note that priorities may change
 without notice.
 
-The format of the version number is _YYYY.MAJOR.MINOR.patch_. While the YYYY.MAJOR.MINOR portion is all zeros, expect
-that this code is really very pre-alpha. Once it stabalizes and has a good portion of what I want, will begin to bump
-the MINOR version up. Once it is **beta** or better quality, I will increment the MAJOR version. At that point, the
-patch number will be used for bug fixes and minor improvements and the MINOR version will be used to indicate new
-functionality. The MAJOR version will be used to indicate a significant change in the module that may require changes to
-the robot code that uses this module.
 
 |       Improvement       |      Task      | Description                                                                                                                                                  |
 |:-----------------------:|:--------------:|:-------------------------------------------------------------------------------------------------------------------------------------------------------------|
