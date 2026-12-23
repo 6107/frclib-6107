@@ -7,7 +7,7 @@ name = "lib-6107-Example-Robot"
 version = "2027.1.0b1"
 description = "Example FRC Robot Code"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 
 [tool.robotpy]
 

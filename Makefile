@@ -32,7 +32,7 @@ include .make/pypi-token.mk		# If not found, create your own but never push to g
 # Variables
 
 VENVDIR         := .venv
-PYVERSION       ?= ${PYVERSION:-"3.14"}
+PYVERSION       ?= ${PYVERSION:-"3.15"}
 PYTHON          := python${PYVERSION}
 
 COVERAGE_OPTS	 = --with-xcoverage --with-xunit \
